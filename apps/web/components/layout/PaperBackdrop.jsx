@@ -10,10 +10,12 @@ const SHEETS = [
 ]
 const WIDTHS = [0.92, 0.96, 0.7, 0.9, 0.84, 0.5]
 
-export default function PaperBackdrop({ count = 6 }) {
+// only: indeks lembar yang dipakai (mis. hanya sisi kanan agar tidak menimpa teks); bila kosong memakai `count` lembar pertama.
+export default function PaperBackdrop({ count = 6, only }) {
+  const list = only ? only.map((i) => SHEETS[i]) : SHEETS.slice(0, count)
   return (
     <div className="paper-field" aria-hidden="true">
-      {SHEETS.slice(0, count).map((s, i) => (
+      {list.map((s, i) => (
         <span
           key={i}
           className="paper-sheet"

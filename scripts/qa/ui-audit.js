@@ -253,6 +253,21 @@ async function main() {
     const forbidden = await P.evaluate(() => /\u2014|[\u2190-\u21FF]|->|=>/.test(document.body.innerText))
     if (forbidden) issue(current, 'teks-terlarang', 'em dash/panah terlihat di halaman')
     await shot(P, 'landing', { full: true, desc: 'Landing page (halaman penuh)' })
+    await P.evaluate(() => window.scrollTo(0, 0)); await sleep(400)
+    await shot(P, 'landing-hero', { desc: 'Landing, layar pertama (hero dengan ilustrasi)' })
+    await P.setViewport({ width: 768, height: 1024 }); await sleep(500)
+    {
+      const id768 = String(++seq).padStart(2, '0')
+      const f768 = `${id768}-landing-768x1024.png`
+      await P.screenshot({ path: path.join(OUT, f768), fullPage: true })
+      await checkLayout(P, 'landing @768x1024')
+      shots.push({ id: id768, name: 'landing-768', desc: 'Landing page, tablet 768 (halaman penuh)', files: [f768] })
+    }
+    await P.setViewport(D); await sleep(300)
+    // ilustrasi: SVG inline bermakna (aria-label), animasi hanya transform/opacity, tanpa gambar bitmap baru
+    const ill = await P.evaluate(() => ({ svgs: [...document.querySelectorAll('main svg[role=img]')].length, noLabel: [...document.querySelectorAll('main svg[role=img]')].filter((s) => !s.getAttribute('aria-label')).length, imgs: document.querySelectorAll('main img').length, ticks: document.querySelectorAll('.il-tick').length }))
+    console.log('ILUSTRASI', JSON.stringify(ill))
+    if (ill.svgs < 5 || ill.noLabel || ill.imgs || ill.ticks < 5) issue('/ (landing)', 'ilustrasi', JSON.stringify(ill))
     await auditLinks(P, current, { loggedIn: false })
     await auditButtons(P, current)
     // animasi kertas

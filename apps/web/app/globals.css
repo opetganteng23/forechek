@@ -140,3 +140,24 @@
   .fc-fade, .fc-pop { animation: none }
   .skeleton { animation: none }
 }
+
+/* Ilustrasi landing (SVG/HTML inline). Hanya transform dan opacity; statis bila prefers-reduced-motion. */
+.il-tick { opacity: 0; transform-box: fill-box; transform-origin: center; animation: il-tick var(--c, 10s) ease-in-out var(--d, 0s) infinite }
+.il-pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: il-pop var(--c, 10s) ease-in-out var(--d, 0s) infinite }
+.il-float { animation: il-float var(--f, 6s) ease-in-out infinite }
+.il-slide { animation: il-slide 4s ease-in-out infinite }
+.il-scan { position: absolute; left: 0; right: 0; top: 0; height: 20%; background: linear-gradient(to bottom, transparent, rgba(0, 128, 157, 0.09), transparent); animation: il-scan 6s ease-in-out infinite alternate; pointer-events: none }
+.il-dot { animation: il-dot-y 2.4s linear infinite }
+@keyframes il-tick { 0%, 4% { opacity: 0; transform: scale(0.4) } 10%, 86% { opacity: 1; transform: scale(1) } 94%, 100% { opacity: 0; transform: scale(0.4) } }
+@keyframes il-pop { 0%, 4% { opacity: 0; transform: translateY(8px) } 12%, 86% { opacity: 1; transform: translateY(0) } 94%, 100% { opacity: 0; transform: translateY(8px) } }
+@keyframes il-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes il-slide { 0% { transform: translateY(-8px); opacity: 0.2 } 45%, 70% { transform: translateY(10px); opacity: 1 } 100% { transform: translateY(10px); opacity: 0.2 } }
+@keyframes il-scan { from { transform: translateY(0) } to { transform: translateY(400%) } }
+@keyframes il-dot-y { from { transform: translateY(-100%) } to { transform: translateY(400%) } }
+@keyframes il-dot-x { from { transform: translateX(-100%) } to { transform: translateX(500%) } }
+@media (min-width: 768px) { .il-dot { animation-name: il-dot-x } }
+@media (prefers-reduced-motion: reduce) {
+  .il-tick, .il-pop { animation: none; opacity: 1; transform: none }
+  .il-float, .il-slide { animation: none }
+  .il-scan, .il-dot { display: none }
+}
