@@ -49,6 +49,9 @@ Thumbs.db
 .qa-out/
 .audit-result.json
 
+# Naskah pribadi untuk uji impor (jangan pernah di-commit)
+_uji-docx/
+
 # Environment (BLOK 0): semua varian .env diabaikan kecuali contoh
 .env.*
 !.env.example
