@@ -1,0 +1,65 @@
+'use strict'
+// XXE: DTD/ENTITY dan XML UTF-16 ditolak pada SEMUA entri arsip, apa pun nama dan ekstensinya.
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const crypto = require('node:crypto')
+const { convertDocx, guardDocx, importDocx } = require('../index')
+const { makeDocx, para } = require('./fixtures')
+
+const codeOf = async (fn) => { try { await fn(); return null } catch (e) { return e.details?.code || e.code } }
+const docWith = (name, data) => makeDocx(para('Judul', { style: 'Title' }) + para('Teks.'), { extra: [{ name, data }] })
+
+const NAMES = [
+  'word/tambahan.xml', 'word/_rels/tambahan.xml.rels', 'word/gambar.vml', 'word/data.bin', 'word/tanpaekstensi', 'word/Campur.XmL',
+  'CustomXml/Item1.XML', 'customXml/_rels/ITEM1.RELS', 'docProps/benda', 'word/media/gambar.svg', 'word/embeddings/objek.BIN', 'lain/diluar.dat'
+]
+const DOCTYPE = '<?xml version="1.0"?><!DOCTYPE r SYSTEM "file:///etc/passwd"><r/>'
+const ENTITY = '<?xml version="1.0"?><r><!ENTITY x SYSTEM "http://x.example/a">&x;</r>'
+const MIXED = '<?xml version="1.0"?>\n<!DoCtYpE r [<!eNtItY a "b">]><r/>'
+
+const utf16le = (s, bom = true) => Buffer.concat([bom ? Buffer.from([0xff, 0xfe]) : Buffer.alloc(0), Buffer.from(s, 'utf16le')])
+const utf16be = (s, bom = true) => { const b = Buffer.from(s, 'utf16le').swap16(); return Buffer.concat([bom ? Buffer.from([0xfe, 0xff]) : Buffer.alloc(0), b]) }
+const utf32le = (s) => { const b = Buffer.alloc(4 + s.length * 4); b.writeUInt32LE(0xfeff, 0); for (let i = 0; i < s.length; i++) b.writeUInt32LE(s.charCodeAt(i), 4 + i * 4); return b }
+
+test('DOCTYPE, ENTITY, dan huruf campuran ditolak XML_DTD pada setiap jenis nama entri', async () => {
+  for (const name of NAMES) {
+    for (const [label, xml] of [['DOCTYPE', DOCTYPE], ['ENTITY', ENTITY], ['campuran', MIXED]]) {
+      assert.equal(await codeOf(() => guardDocx(docWith(name, xml), { filename: 'a.docx' })), 'XML_DTD', `${name} ${label}`)
+    }
+  }
+})
+
+test('deklarasi di tengah berkas biner, sesudah spasi panjang, atau berjeda NUL tetap ditolak', async () => {
+  const hidden = Buffer.concat([crypto.randomBytes(300000), Buffer.from('<!ENTITY z "q">'), crypto.randomBytes(1000)])
+  const padded = Buffer.from(`${' '.repeat(100000)}<!DOCTYPE r>`)
+  for (const [label, data] of [['di tengah biner', hidden], ['sesudah spasi', padded], ['UTF-8 dengan BOM', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(DOCTYPE)])]]) {
+    assert.equal(await codeOf(() => guardDocx(docWith('word/data.bin', data), { filename: 'a.docx' })), 'XML_DTD', label)
+  }
+})
+
+test('entri UTF-16 (LE/BE, dengan atau tanpa BOM) ditolak XML_ENCODING; UTF-32 ditolak', async () => {
+  for (const name of ['word/tambahan.xml', 'word/tambahan.rels', 'word/gambar.vml', 'word/data.bin', 'word/tanpaekstensi', 'customXml/Item.XML']) {
+    for (const [label, data] of [['LE BOM', utf16le(DOCTYPE)], ['BE BOM', utf16be(DOCTYPE)], ['LE tanpa BOM', utf16le(DOCTYPE, false)], ['BE tanpa BOM', utf16be(DOCTYPE, false)], ['LE tanpa DTD', utf16le('<?xml version="1.0"?><r/>')]]) {
+      assert.equal(await codeOf(() => guardDocx(docWith(name, data), { filename: 'a.docx' })), 'XML_ENCODING', `${name} ${label}`)
+    }
+    assert.equal(await codeOf(() => guardDocx(docWith(name, utf32le(DOCTYPE)), { filename: 'a.docx' })), 'XML_DTD', `${name} UTF-32`)
+  }
+})
+
+test('penolakan berlaku lewat jalur worker dengan kode yang sama dan pesan yang jelas', async () => {
+  const e = await importDocx(docWith('word/data.bin', DOCTYPE), { filename: 'a.docx' }).catch((x) => x)
+  assert.equal(e.details.code, 'XML_DTD')
+  assert.match(e.message, /deklarasi XML yang tidak diizinkan/)
+  assert.equal(await codeOf(() => importDocx(docWith('word/x.vml', utf16le(DOCTYPE)), { filename: 'a.docx' })), 'XML_ENCODING')
+})
+
+test('tidak ada salah tolak: media biner acak, teks naskah yang menyebut DOCTYPE, dan BOM UTF-8 tanpa DTD diterima', async () => {
+  const extra = [
+    { name: 'word/media/acak.png', data: crypto.randomBytes(2 * 1024 * 1024), method: 0 },
+    { name: 'word/media/awalan.bin', data: Buffer.concat([Buffer.from([0xff, 0xfe]), crypto.randomBytes(64).fill(0x41)]) },
+    { name: 'docProps/app.xml', data: Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('<?xml version="1.0"?><Properties/>')]) }
+  ]
+  const doc = makeDocx(para('Judul', { style: 'Title' }) + para('Dokumen ini membahas <!DOCTYPE html> dan <!ENTITY> sebagai teks biasa.'), { extra })
+  const r = await convertDocx(doc, { filename: 'a.docx' })
+  assert.match(r.markdown, /DOCTYPE html/)
+})

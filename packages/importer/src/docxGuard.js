@@ -13,12 +13,29 @@ const UNUSED_BINARY = /^word\/(media|embeddings|fonts)\//i
 const reject = (code, message) => new AppError('VALIDATION_ERROR', message, { details: { code } })
 const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
 
+// Deklarasi DTD/entitas pada byte mentah, tanpa bergantung pada nama atau ekstensi entri. Byte NUL di antara huruf diabaikan,
+// sehingga bentuk UTF-16 dan UTF-32 juga tertangkap. Pola linear (satu lintasan).
+const DTD_RE = /<\0*!\0*(?:D\0*O\0*C\0*T\0*Y\0*P\0*E|E\0*N\0*T\0*I\0*T\0*Y)/i
+const XML_START = new Set([0x3c, 0x20, 0x09, 0x0a, 0x0d])
+
+// Teks XML berpengodean UTF-16: BOM diikuti "<" atau spasi, atau pola "<\0" / "\0<" di awal.
+function isUtf16Xml(d) {
+  if (d.length < 2) return false
+  if (d[0] === 0xff && d[1] === 0xfe) return d.length >= 4 && d[3] === 0 && XML_START.has(d[2])
+  if (d[0] === 0xfe && d[1] === 0xff) return d.length >= 4 && d[2] === 0 && XML_START.has(d[3])
+  return (d[0] === 0x3c && d[1] === 0) || (d[0] === 0 && d[1] === 0x3c)
+}
+
+// Diterapkan pada SEMUA entri arsip (mammoth mengikuti target relasi apa pun ekstensinya).
+function assertNoXmlThreat(entry) {
+  if (isUtf16Xml(entry.data)) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
+  if (DTD_RE.test(entry.data.toString('latin1'))) throw reject('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan')
+}
+
 function decodeXml(entry) {
-  const d = entry.data
-  if (d.length >= 2 && ((d[0] === 0xff && d[1] === 0xfe) || (d[0] === 0xfe && d[1] === 0xff))) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
-  const text = d.toString('utf8')
+  assertNoXmlThreat(entry)
+  const text = entry.data.toString('utf8')
   if (text.includes('\u0000')) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
-  if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw reject('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan')
   return text
 }
 
@@ -77,6 +94,7 @@ function guardDocx(buffer, { filename = '', limits } = {}) {
   if (filename && !/\.docx$/i.test(filename)) throw reject('TYPE_REJECTED', 'Hanya berkas .docx yang didukung')
   if (Buffer.isBuffer(buffer) && buffer.length >= 8 && buffer.subarray(0, 8).equals(OLE)) throw reject('TYPE_REJECTED', 'Berkas ini format Word lama (.doc) atau terenkripsi. Simpan ulang sebagai .docx tanpa kata sandi.')
   const entries = readZip(buffer, limits)
+  for (const x of entries) assertNoXmlThreat(x)
   const byName = new Map(entries.map((x) => [x.name, x]))
   if (!byName.has('[Content_Types].xml') || !byName.has('word/document.xml')) throw reject('NOT_DOCX', 'Berkas bukan dokumen Word (.docx) yang valid')
   if (entries.some((x) => /(^|\/)(vbaProject\.bin|vbaData\.xml)$/i.test(x.name) || /\.(exe|dll|bat|cmd|vbs|js|jar)$/i.test(x.name))) throw reject('MACRO', 'Dokumen memuat makro atau berkas yang dapat dieksekusi. Simpan ulang tanpa makro.')
