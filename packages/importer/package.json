@@ -1,0 +1,15 @@
+{
+  "name": "@publication-prepare/importer",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@publication-prepare/core": "*",
+    "@publication-prepare/export": "*",
+    "@publication-prepare/manuscript": "*",
+    "mammoth": "1.12.1"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

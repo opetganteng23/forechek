@@ -1,0 +1,85 @@
+'use strict'
+const { AppError } = require('@publication-prepare/core')
+const { createZip } = require('@publication-prepare/export')
+const { readZip } = require('./zipread')
+
+// Pemeriksaan keamanan DOCX (data tak tepercaya) sebelum konversi:
+//   hanya .docx (struktur OOXML nyata); tolak .doc/OLE, .docm/makro; XML non-UTF-8 dan DTD/entitas (XXE) ditolak;
+//   semua relasi eksternal dinetralkan (tidak pernah diambil); arsip dirakit ulang (STORE) hanya dari entri yang lolos.
+const reject = (code, message) => new AppError('VALIDATION_ERROR', message, { details: { code } })
+const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+
+function decodeXml(entry) {
+  const d = entry.data
+  if (d.length >= 2 && ((d[0] === 0xff && d[1] === 0xfe) || (d[0] === 0xfe && d[1] === 0xff))) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
+  const text = d.toString('utf8')
+  if (text.includes('\u0000')) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
+  if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw reject('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan')
+  return text
+}
+
+// Relasi eksternal: Target diganti "about:blank" (teks tautan tetap ada; tidak ada yang diambil).
+function neutralizeRels(xml) {
+  let external = 0
+  const out = xml.replace(/<Relationship\b[^>]*>/g, (tag) => {
+    if (!/TargetMode\s*=\s*["']External["']/i.test(tag)) return tag
+    external++
+    return tag.replace(/Target\s*=\s*"[^"]*"|Target\s*=\s*'[^']*'/, 'Target="about:blank"')
+  })
+  return { xml: out, external }
+}
+
+const count = (s, re) => (s.match(re) || []).length
+
+function analyzeDocument(xml, settings) {
+  const instr = [...xml.matchAll(/<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g)].map((m) => m[1]).join('') + [...xml.matchAll(/<w:fldSimple\b[^>]*w:instr="([^"]*)"/g)].map((m) => m[1]).join(' ')
+  const managers = []
+  if (/ADDIN\s+ZOTERO_ITEM|ADDIN\s+ZOTERO_BIBL/i.test(instr)) managers.push('Zotero')
+  if (/ADDIN\s+CSL_CITATION|Mendeley/i.test(instr) || /MENDELEY_CITATION/i.test(xml)) managers.push(/MENDELEY/i.test(instr + xml) ? 'Mendeley' : 'Mendeley atau pengelola CSL')
+  if (/ADDIN\s+EN\.CITE|ADDIN\s+EN\.REFLIST/i.test(instr)) managers.push('EndNote')
+  return {
+    images: count(xml, /<a:blip\b|<v:imagedata\b/g),
+    equations: count(xml, /<m:oMath\b/g) - count(xml, /<m:oMathPara\b/g) * 0,
+    textBoxes: count(xml, /<w:txbxContent\b/g),
+    multiColumn: /<w:cols\b[^>]*w:num="([2-9]|\d{2,})"/.test(xml),
+    tables: count(xml, /<w:tbl>|<w:tbl\s/g),
+    trackedChanges: /<w:ins\b|<w:del\b|<w:moveFrom\b|<w:moveTo\b/.test(xml),
+    comments: /<w:commentReference\b/.test(xml),
+    footnotes: /<w:footnoteReference\b/.test(xml),
+    citationManagers: [...new Set(managers)],
+    hasSettings: Boolean(settings)
+  }
+}
+
+// buffer -> { buffer: arsip bersih, features }
+function guardDocx(buffer, { filename = '', limits } = {}) {
+  if (/\.(docm|dotm|dot|doc)$/i.test(filename)) throw reject('TYPE_REJECTED', 'Hanya berkas .docx yang didukung (bukan .doc, .docm, atau templat bermakro)')
+  if (filename && !/\.docx$/i.test(filename)) throw reject('TYPE_REJECTED', 'Hanya berkas .docx yang didukung')
+  if (Buffer.isBuffer(buffer) && buffer.length >= 8 && buffer.subarray(0, 8).equals(OLE)) throw reject('TYPE_REJECTED', 'Berkas ini format Word lama (.doc) atau terenkripsi. Simpan ulang sebagai .docx tanpa kata sandi.')
+  const entries = readZip(buffer, limits)
+  const byName = new Map(entries.map((x) => [x.name, x]))
+  if (!byName.has('[Content_Types].xml') || !byName.has('word/document.xml')) throw reject('NOT_DOCX', 'Berkas bukan dokumen Word (.docx) yang valid')
+  if (entries.some((x) => /(^|\/)(vbaProject\.bin|vbaData\.xml)$/i.test(x.name) || /\.(exe|dll|bat|cmd|vbs|js|jar)$/i.test(x.name))) throw reject('MACRO', 'Dokumen memuat makro atau berkas yang dapat dieksekusi. Simpan ulang tanpa makro.')
+  const types = decodeXml(byName.get('[Content_Types].xml'))
+  if (/macroEnabled|vnd\.ms-office\.vbaProject/i.test(types)) throw reject('MACRO', 'Dokumen berjenis bermakro tidak didukung. Simpan ulang sebagai .docx.')
+
+  let externalRelations = 0
+  const clean = []
+  for (const x of entries) {
+    if (/\.(xml|rels)$/i.test(x.name)) {
+      let text = decodeXml(x)
+      if (/\.rels$/i.test(x.name)) {
+        const r = neutralizeRels(text)
+        text = r.xml
+        externalRelations += r.external
+      }
+      clean.push({ name: x.name, data: Buffer.from(text, 'utf8') })
+    } else clean.push({ name: x.name, data: x.data })
+  }
+  const doc = decodeXml(byName.get('word/document.xml'))
+  const features = { ...analyzeDocument(doc, byName.get('word/settings.xml')), externalRelations }
+  delete features.hasSettings
+  return { buffer: createZip(clean), features }
+}
+
+module.exports = { guardDocx, neutralizeRels, analyzeDocument }
