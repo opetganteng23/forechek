@@ -1,22 +1,22 @@
 /* eslint-env node, browser */
-// Audit UI end-to-end dengan browser nyata (puppeteer-core, TIDAK menjadi dependensi proyek: npm i --no-save puppeteer-core).
+// Audit UI end-to-end dengan browser nyata (puppeteer-core, dependensi pengembangan di akar repo).
 // Mengklik SETIAP tautan dan tombol di semua halaman (tombol berbahaya hanya sampai dialog konfirmasi, lalu Batal), mencatat:
 //   tautan mati/404, tombol tanpa efek, galat konsol/halaman, respons >= 400 tak terduga, teks meluap, overflow horizontal, font Poppins.
-// Menyimpan tangkapan layar PNG 1440x900 dan 390x844 ke docs/qa/screenshots/ beserta INDEX.md.
+// Menyimpan tangkapan layar PNG 1440x900 dan 390x844 ke docs/qa/screenshots/ (atau SCREENSHOT_DIR) beserta INDEX.md.
 //   Butuh: server produksi uji berjalan di BASE_URL dan MongoDB uji di MONGODB_URI (env palsu; lihat scripts/dev-srv.sh).
 //   CHROME=... BASE_URL=http://localhost:3000 MONGODB_URI=mongodb://localhost:27017/publikasi_db node scripts/qa/ui-audit.js
 const path = require('node:path')
 const fs = require('node:fs')
 const { spawnSync } = require('node:child_process')
 const root = path.join(__dirname, '..', '..')
-const req = (m) => require(require.resolve(m, { paths: [root, path.join(root, 'apps', 'web'), process.cwd(), process.env.PUPPETEER_DIR || root] }))
-const puppeteer = req('puppeteer-core')
-const { MongoClient } = req('mongodb')
+const lib = require('puppeteer-core')
+const puppeteer = lib.default || lib
+const { MongoClient } = require('mongodb')
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000'
 const MONGO = process.env.MONGODB_URI || 'mongodb://localhost:27017/publikasi_db'
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const OUT = path.join(root, 'docs', 'qa', 'screenshots')
+const OUT = process.env.SCREENSHOT_DIR || path.join(root, 'docs', 'qa', 'screenshots')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const D = { width: 1440, height: 900 }
 const M = { width: 390, height: 844 }
@@ -231,7 +231,7 @@ async function main() {
   if (rr.status !== 201) throw new Error('register gagal ' + rr.status)
   await db.collection('users').updateOne({ email: userEmail }, { $set: { emailVerified: true } })
 
-  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] })
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] })
   let current = 'awal'
   const label = () => current
 

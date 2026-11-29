@@ -1,20 +1,21 @@
 /* eslint-env node, browser */
 // Uji UI Tahap 9 dengan peramban nyata: alur impor Word lengkap, panel langkah berikutnya di tiap keadaan, kesenjangan, daftar periksa.
-// Tangkapan layar 1440x900 dan 390x844 ke docs/qa/screenshots/tahap9/. Butuh server uji (scripts/dev-srv.sh) dan MongoDB uji.
-//   PUPPETEER_DIR=... node scripts/qa/tahap9-ui.js
+// Tangkapan layar 1440x900 dan 390x844 ke docs/qa/screenshots/tahap9/ (atau SCREENSHOT_DIR/tahap9). Butuh server uji
+// (scripts/dev-srv.sh) dan MongoDB uji.
+//   node scripts/qa/tahap9-ui.js
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const root = path.join(__dirname, '..', '..')
-const req = (m) => require(require.resolve(m, { paths: [root, process.env.PUPPETEER_DIR || root] }))
-const puppeteer = req('puppeteer-core')
-const { MongoClient, ObjectId } = req('mongodb')
+const lib = require('puppeteer-core')
+const puppeteer = lib.default || lib
+const { MongoClient, ObjectId } = require('mongodb')
 const { makeDocx, para } = require('../../packages/importer/test/fixtures')
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000'
 const MONGO = process.env.MONGODB_URI || 'mongodb://localhost:27017/publikasi_db'
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const OUT = path.join(root, 'docs', 'qa', 'screenshots', 'tahap9')
+const OUT = path.join(process.env.SCREENSHOT_DIR || path.join(root, 'docs', 'qa', 'screenshots'), 'tahap9')
 const D = { width: 1440, height: 900 }
 const M = { width: 390, height: 844 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -73,7 +74,7 @@ const waitNext = (P, title) => P.waitForFunction((t) => document.querySelector('
   await db.collection('users').updateOne({ email }, { $set: { emailVerified: true, 'subscription.plan': 'pro', 'subscription.isActive': true, 'subscription.endDate': new Date(Date.now() + 864e5 * 30) } })
   const user = await db.collection('users').findOne({ email })
 
-  const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] })
+  const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] })
   const P = await b.newPage(); P.setDefaultTimeout(30000); await P.setViewport(D)
   await P.setExtraHTTPHeaders({ 'x-forwarded-for': '198.19.91.2' })
   const errors = []

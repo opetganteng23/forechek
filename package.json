@@ -25,5 +25,9 @@
   },
   "dependencies": {
     "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "10.4.3",
+    "puppeteer-core": "25.19.0"
   }
 }
