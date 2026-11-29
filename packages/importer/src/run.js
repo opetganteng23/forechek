@@ -19,7 +19,8 @@ function importDocx(buffer, { filename = '', timeoutMs = TIMEOUT_MS, limits, mem
   return new Promise((resolve, reject) => {
     let done = false
     let timer = null
-    const worker = new Worker(file, { workerData: { buffer: Uint8Array.from(buffer), filename, limits }, resourceLimits: { maxOldGenerationSizeMb: memoryMb, maxYoungGenerationSizeMb: 64, stackSizeMb: 4 } })
+    const bytes = Uint8Array.from(buffer) // satu salinan lalu DIPINDAHKAN ke worker (bukan disalin lagi)
+    const worker = new Worker(file, { workerData: { buffer: bytes, filename, limits }, transferList: [bytes.buffer], resourceLimits: { maxOldGenerationSizeMb: memoryMb, maxYoungGenerationSizeMb: 64, stackSizeMb: 4 } })
     const finish = (fn, value) => {
       if (done) return
       done = true

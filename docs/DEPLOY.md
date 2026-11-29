@@ -75,7 +75,8 @@ HSTS dipasang di server blok dan diulang di `location /_next/static/` dan locati
 
 Certbot hanya menerbitkan sertifikat (`certonly`); **tidak mengubah konfigurasi nginx**. Jalur sertifikat sudah tertulis di `forechek.conf` (`/etc/letsencrypt/live/forechek.ailo.ai.id/`). Setelah pembaruan otomatis, nginx perlu reload (tambahkan `--deploy-hook "systemctl reload nginx"` pada pembaruan pertama atau buat berkas di `/etc/letsencrypt/renewal-hooks/deploy/`).
 
-Konfigurasi memasang: redirect HTTP->HTTPS, HSTS, `client_max_body_size 3m`, header `X-Forwarded-*`, rute SSE chat tanpa buffering (`proxy_read_timeout 360s`), dan batas laju nginx sebagai lapisan tambahan.
+Konfigurasi memasang: redirect HTTP->HTTPS, HSTS, `client_max_body_size 3m` (semua rute), header `X-Forwarded-*`, rute SSE chat tanpa buffering (`proxy_read_timeout 360s`), dan batas laju nginx sebagai lapisan tambahan.
+Khusus impor Word, `location ~ ^/api/projects/[^/]+/import$` memakai `client_max_body_size 16m` (batas aplikasi `MAX_DOCX_BYTES` = 15 MB), `proxy_read_timeout 60s`, zona batas laju api, dan HSTS yang diulang. **Bila batas di aplikasi diubah, ubah juga nilai ini** (dan `maxArchiveBytes` di `packages/importer/src/zipread.js`, serta pesan di `ImportPanel.jsx`). Rute konfirmasi tetap memakai batas 3m. Pada server bersama yang memakai Caddy (D12-04), Caddy tidak membatasi ukuran badan secara bawaan, sehingga batas ditegakkan aplikasi.
 `TRUST_PROXY=true` + `TRUST_PROXY_HOPS=1` cocok dengan konfigurasi ini (nginx menambahkan IP klien di kanan `X-Forwarded-For`).
 
 ## 4. Deploy pertama

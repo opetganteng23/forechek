@@ -89,8 +89,13 @@ const upload = (C, pid, buf, name = 'naskah.docx', headers = {}) =>
   bad.push(['traversal', await upload(U2.C, p2, rawZip([{ name: '../x', data: 'x' }]), 'x.docx')])
   bad.push(['kosong', await upload(U2.C, p2, Buffer.alloc(0), 'x.docx')])
   check('berkas berbahaya atau salah ditolak 400 (docm, doc, acak, zip bomb, path traversal, kosong)', bad.every(([, r]) => r.status === 400), bad.map(([n, r]) => `${n}:${r.status}:${r.body?.error?.details?.code}`))
-  const big = await upload(U2.C, p2, Buffer.alloc(5 * 1024 * 1024 + 10, 1), 'x.docx')
-  check('ukuran berlebih: 413', big.status === 413, big.status)
+  const big = await upload(U2.C, p2, Buffer.alloc(15 * 1024 * 1024 + 10, 1), 'x.docx')
+  check('ukuran berlebih (di atas 15 MB): 413 dengan pesan batas yang jelas', big.status === 413 && /maksimal 15 MB/i.test(big.body?.error?.message || ''), [big.status, big.body?.error?.message])
+  // draf besar berisi gambar (di atas batas lama 5 MB) kini diterima
+  const big15 = makeDocx(para('Draf Besar', { style: 'Title' }) + para('Pendahuluan', { style: 'Heading1' }) + para(`${lorem(60)}.`), { extra: [0, 1].map((i) => ({ name: `word/media/g${i}.png`, data: require('node:crypto').randomBytes(5 * 1024 * 1024), method: 0 })) })
+  const U4 = await makeUser(db, 't9e'); const p4big = await mk(U4.C, 'Draf besar')
+  const okBig = await upload(U4.C, p4big, big15, 'besar.docx')
+  check(`draf ${(big15.length / 1048576).toFixed(1)} MB berisi media: 201 pratinjau`, okBig.status === 201 && okBig.body.data.preview.summary.sections.length >= 1, [okBig.status, okBig.body?.error])
   check('server tetap sehat setelah penolakan', (await upload(U2.C, p2, goodDoc())).status === 201)
   const limited = []
   for (let i = 0; i < 4; i++) limited.push((await upload(U2.C, p2, goodDoc())).status)

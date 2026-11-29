@@ -100,7 +100,7 @@ test('anti zip bomb: entri terlalu besar, rasio mencurigakan, ukuran dinyatakan 
   assert.equal(await codeOf(() => readZip(rawZip(Array.from({ length: 2001 }, (_, i) => ({ name: `f${i}`, data: '' }))))), 'ZIP_TOO_MANY_ENTRIES')
   assert.equal(await codeOf(() => readZip(rawZip([{ name: 'a', data: 'x', flags: 1 }]))), 'ZIP_ENCRYPTED')
   assert.equal(await codeOf(() => readZip(rawZip([{ name: 'a', data: 'isi', crc: 123 }]))), 'ZIP_INVALID')
-  assert.equal(await codeOf(() => readZip(Buffer.alloc(6 * 1024 * 1024, 0x41))), 'PAYLOAD_TOO_LARGE')
+  assert.equal(await codeOf(() => readZip(Buffer.alloc(16 * 1024 * 1024, 0x41))), 'PAYLOAD_TOO_LARGE') // batas 15 MB (D16-05)
   assert.equal(await codeOf(() => readZip(rawZip([{ name: 'a', data: 'x' }, { name: 'A', data: 'y' }]))), 'ZIP_DUPLICATE')
 })
 

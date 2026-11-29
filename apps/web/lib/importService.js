@@ -5,7 +5,7 @@ import { projects } from './projectsService'
 
 // Impor Word dalam mode peninjau: unggah, pratinjau (sesi sementara milik pengguna, 1 jam), konfirmasi, lalu versi baru
 // lewat saveVersion (baseRevision, CAS). Berkas asli TIDAK pernah disimpan; hanya teks hasil konversi pada sesi.
-export const MAX_DOCX_BYTES = 5 * 1024 * 1024
+export const MAX_DOCX_BYTES = 15 * 1024 * 1024 // D16-05. Selaraskan dengan zipread.maxArchiveBytes, ImportPanel, dan client_max_body_size nginx
 export const SESSION_MS = 60 * 60 * 1000
 const log = createLogger()
 const notFound = () => new AppError('NOT_FOUND', 'Data tidak ditemukan')

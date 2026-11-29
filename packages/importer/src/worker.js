@@ -6,7 +6,8 @@ const { convertDocx } = require('./convert')
 
 ;(async () => {
   try {
-    const out = await convertDocx(Buffer.from(workerData.buffer), { filename: workerData.filename, limits: workerData.limits })
+    const u8 = workerData.buffer
+    const out = await convertDocx(Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength), { filename: workerData.filename, limits: workerData.limits })
     parentPort.postMessage({ ok: true, out })
   } catch (err) {
     parentPort.postMessage({ ok: false, error: { code: isAppError(err) ? err.code : null, message: isAppError(err) ? err.message : 'Dokumen tidak dapat dibaca', details: err && err.details } })

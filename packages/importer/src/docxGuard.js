@@ -2,6 +2,10 @@
 const { AppError } = require('@publication-prepare/core')
 const { createZip } = require('@publication-prepare/export')
 const { readZip } = require('./zipread')
+const { decode } = require('./htmlToMarkdown')
+// Media dan objek tertanam tidak pernah dibaca saat konversi (gambar hanya dihitung): setelah diverifikasi, isinya dikosongkan
+// agar arsip rakitan ulang tetap kecil dan memori worker tidak ikut membengkak mengikuti ukuran gambar.
+const UNUSED_BINARY = /^word\/(media|embeddings|fonts)\//i
 
 // Pemeriksaan keamanan DOCX (data tak tepercaya) sebelum konversi:
 //   hanya .docx (struktur OOXML nyata); tolak .doc/OLE, .docm/makro; XML non-UTF-8 dan DTD/entitas (XXE) ditolak;
@@ -18,14 +22,29 @@ function decodeXml(entry) {
   return text
 }
 
-// Relasi eksternal: Target diganti "about:blank" (teks tautan tetap ada; tidak ada yang diambil).
+// Satu elemen Relationship UTUH (boleh berprefiks namespace). Nilai atribut berkutip dicocokkan sebagai satu kesatuan, sehingga
+// karakter ">" atau kutip jenis lain di dalam nilai tidak memotong tag. Pola linear: tiap ulangan diawali spasi lalu nama atribut.
+const REL_TAG = /<(?:[A-Za-z_][\w.-]*:)?Relationship(?:\s+[^\s=/<>"']+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?>/g
+const REL_OPEN = /<(?:[A-Za-z_][\w.-]*:)?Relationship(?=[\s/>])/g
+const ATTR = /([^\s=/<>"']+)(\s*=\s*)("[^"]*"|'[^']*')/g
+
+// Relasi eksternal: Target diganti "about:blank" (teks tautan tetap ada; tidak ada yang diambil). Gagal-tertutup: bila ada
+// elemen Relationship yang tidak dapat diurai utuh, berkas ditolak (tidak ada relasi yang boleh lolos tanpa diperiksa).
 function neutralizeRels(xml) {
+  const text = xml.replace(/<!--[\s\S]*?-->/g, '') // komentar tidak memuat relasi; dibuang agar tidak mengacaukan hitungan
+  if (text.includes('<![CDATA[') || text.includes('<!--')) throw reject('XML_MALFORMED', 'Berkas memuat struktur XML yang tidak dapat diperiksa')
   let external = 0
-  const out = xml.replace(/<Relationship\b[^>]*>/g, (tag) => {
-    if (!/TargetMode\s*=\s*["']External["']/i.test(tag)) return tag
+  let parsed = 0
+  const out = text.replace(REL_TAG, (tag) => {
+    parsed++
+    const attrs = [...tag.matchAll(ATTR)]
+    // nilai didekode dulu: "Ex&#116;ernal" dibaca pengurai XML sebagai "External"
+    const isExternal = attrs.some((a) => a[1] === 'TargetMode' && decode(a[3].slice(1, -1)).trim().toLowerCase() === 'external')
+    if (!isExternal) return tag
     external++
-    return tag.replace(/Target\s*=\s*"[^"]*"|Target\s*=\s*'[^']*'/, 'Target="about:blank"')
+    return tag.replace(ATTR, (full, name, eq) => (name === 'Target' ? `Target${eq}"about:blank"` : full))
   })
+  if (parsed !== (text.match(REL_OPEN) || []).length) throw reject('XML_MALFORMED', 'Berkas memuat relasi yang tidak dapat diperiksa')
   return { xml: out, external }
 }
 
@@ -39,7 +58,8 @@ function analyzeDocument(xml, settings) {
   if (/ADDIN\s+EN\.CITE|ADDIN\s+EN\.REFLIST/i.test(instr)) managers.push('EndNote')
   return {
     images: count(xml, /<a:blip\b|<v:imagedata\b/g),
-    equations: count(xml, /<m:oMath\b/g) - count(xml, /<m:oMathPara\b/g) * 0,
+    // jumlah elemen <m:oMath>, baik sebaris maupun di dalam blok <m:oMathPara> (pembungkus blok sendiri tidak dihitung)
+    equations: count(xml, /<m:oMath(?=[\s/>])/g),
     textBoxes: count(xml, /<w:txbxContent\b/g),
     multiColumn: /<w:cols\b[^>]*w:num="([2-9]|\d{2,})"/.test(xml),
     tables: count(xml, /<w:tbl>|<w:tbl\s/g),
@@ -74,7 +94,7 @@ function guardDocx(buffer, { filename = '', limits } = {}) {
         externalRelations += r.external
       }
       clean.push({ name: x.name, data: Buffer.from(text, 'utf8') })
-    } else clean.push({ name: x.name, data: x.data })
+    } else clean.push({ name: x.name, data: UNUSED_BINARY.test(x.name) ? Buffer.alloc(0) : x.data })
   }
   const doc = decodeXml(byName.get('word/document.xml'))
   const features = { ...analyzeDocument(doc, byName.get('word/settings.xml')), externalRelations }

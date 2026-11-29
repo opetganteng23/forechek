@@ -24,6 +24,10 @@ export default function ProjectsList() {
   const [fLang, setFLang] = useState('')
   const [page, setPage] = useState(1)
   const [showForm, setShowForm] = useState(false)
+  const [forImport, setForImport] = useState(false)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('impor') === '1') { setForImport(true); setShowForm(true) }
+  }, [])
 
   const load = useCallback(async () => {
     setError('')
@@ -57,7 +61,7 @@ export default function ProjectsList() {
     setError('')
     try {
       const d = await apiFetch('/api/projects', { method: 'POST', body: form })
-      window.location.href = `/dashboard/projects/${d.project._id}`
+      window.location.href = `/dashboard/projects/${d.project._id}${forImport ? '?impor=1' : ''}`
     } catch (err) {
       setError(err.message)
       setCreating(false)
@@ -85,6 +89,7 @@ export default function ProjectsList() {
       {status === 'active' && showForm && (
         <form onSubmit={create} className="card mb-6 space-y-4 p-5">
           <h2 className="text-sm font-semibold text-ink">Paper baru</h2>
+          {forImport && <p className="text-sm text-ink-soft" data-testid="import-note">Buat paper dulu. Setelah itu Anda diminta memilih berkas Word untuk diimpor.</p>}
           <Field label="Judul paper" id="title">
             <input id="title" required maxLength={200} className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="mis. Prediksi keterlambatan penerbangan" />
           </Field>

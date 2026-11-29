@@ -343,3 +343,13 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 
 ### D16-04 - Pustaka dan parser
 `mammoth` 1.12.1 (BSD-2-Clause, dipin persis; versi ini sudah terpasang) untuk konversi di worker. Sebelum diteruskan ke mammoth, arsip dibaca oleh pembaca ZIP sendiri yang ketat lalu dirakit ulang (metode STORE) hanya dari entri yang lolos, sehingga tidak ada perbedaan tafsir antar parser. `jszip` (dependensi mammoth) berlisensi MIT atau GPL; dipakai di bawah opsi MIT. `npm audit --omit=dev` pada awal tahap: 2 kerentanan lama (next kritis, postcss tinggi) yang sudah dicatat sebelumnya; tidak ada temuan baru dari penambahan ini.
+
+### D16-05 - Batas impor Word dinaikkan menjadi 15 MB (temuan reviewer Tahap 9)
+- Alasan: draf Word nyata dengan gambar sering 5 sampai 20 MB, padahal gambar tidak diimpor.
+- Penjagaan yang tetap berlaku dan diuji pada batas baru: ukuran terurai per entri 20 MB dan total 50 MB, rasio kompresi 120 (di atas 1 MB), pemeriksaan ukuran dan CRC, tanpa tumpang tindih, anggaran waktu worker 20 detik, heap worker 256 MB, maksimal 2 worker serentak. Isi `word/media`, `word/embeddings`, dan `word/fonts` diverifikasi lalu DIKOSONGKAN sebelum arsip dirakit ulang (tidak pernah dibaca saat konversi), dan byte unggahan dipindahkan (bukan disalin) ke worker.
+- Ukuran (Windows, mesin pengembangan): 14,70 MB satu permintaan median 429 ms, dua serentak 495 ms, puncak RSS proses 185 MB. Server produksi bersama belum diukur (TIDAK DIVERIFIKASI); pm2 `max_memory_restart` 600M.
+- Selaraskan bila diubah: `MAX_DOCX_BYTES`, `zipread.maxArchiveBytes`, `ImportPanel.jsx`, pesan di `clientApi.js`, dan `client_max_body_size` pada location impor nginx (16m).
+
+### D16-06 - Penetralan relasi eksternal gagal-tertutup (temuan reviewer Tahap 9)
+- Pola lama `<Relationship\b[^>]*>` terpotong pada ">" di dalam nilai atribut; probe tambahan menunjukkan celah yang sama untuk kutip tunggal berisi ">", prefiks namespace, dan entitas pada `TargetMode`. Kini tag dicocokkan utuh per atribut berkutip, nilai `TargetMode` didekode, komentar dibuang, dan berkas relasi dengan elemen yang tidak dapat diurai utuh DITOLAK (`XML_MALFORMED`).
+- nginx: location khusus unggah impor `client_max_body_size 16m`; `nginx -t` TIDAK DIVERIFIKASI (nginx tidak tersedia di mesin pengembangan).

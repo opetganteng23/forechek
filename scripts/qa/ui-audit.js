@@ -350,7 +350,7 @@ async function main() {
     await hasText(P, 'Tersimpan')
     await sleep(600)
 
-    const tabs = [['Naskah', 'naskah', 'Tab Naskah (terisi, struktur terbaca)'], ['Versi', 'versi', 'Tab Versi'], ['Referensi', 'referensi', 'Tab Referensi'], ['Chat', 'chat', 'Tab Chat'], ['Kesiapan', 'kesiapan', 'Tab Kesiapan'], ['Edit', 'edit', 'Tab Edit (usulan)'], ['Ekspor', 'ekspor', 'Tab Ekspor'], ['Indikator', 'indikator', 'Tab Indikator'], ['Pengaturan', 'pengaturan', 'Tab Pengaturan']]
+    const tabs = [['Naskah', 'naskah', 'Tab Naskah (terisi, struktur terbaca)'], ['Versi', 'versi', 'Tab Versi'], ['Referensi', 'referensi', 'Tab Referensi'], ['Chat', 'chat', 'Tab Chat'], ['Kesiapan', 'kesiapan', 'Tab Kesiapan'], ['Kesenjangan', 'kesenjangan', 'Tab Kesenjangan'], ['Daftar periksa', 'daftar-periksa', 'Tab Daftar periksa'], ['Edit', 'edit', 'Tab Edit (usulan)'], ['Ekspor', 'ekspor', 'Tab Ekspor'], ['Indikator', 'indikator', 'Tab Indikator'], ['Pengaturan', 'pengaturan', 'Tab Pengaturan']]
     for (const [label2, slug, desc] of tabs) {
       current = `workspace tab ${label2}`
       await P.evaluate((l) => [...document.querySelectorAll('[role=tab]')].find((b) => b.innerText.trim() === l)?.click(), label2)
@@ -486,6 +486,7 @@ async function main() {
   // ---- INDEX.md
   const lines = ['# Tangkapan layar audit UI', '', `Dibuat oleh \`scripts/qa/ui-audit.js\` (${new Date().toISOString().slice(0, 10)}). Setiap keadaan diambil pada 1440x900 dan 390x844.`, '', '| No | Halaman / keadaan | 1440x900 | 390x844 |', '|---|---|---|---|']
   for (const s of shots) lines.push(`| ${s.id} | ${s.desc} | ${s.files[0] ? `[${s.files[0]}](${s.files[0]})` : '-'} | ${s.files[1] ? `[${s.files[1]}](${s.files[1]})` : '-'} |`)
+  for (const d of fs.readdirSync(OUT, { withFileTypes: true })) if (d.isDirectory() && fs.existsSync(path.join(OUT, d.name, 'INDEX.md'))) lines.push('', `Folder tambahan: [${d.name}](${d.name}/INDEX.md)`)
   fs.writeFileSync(path.join(OUT, 'INDEX.md'), lines.join('\n') + '\n')
 
   console.log('\n===== RINGKASAN =====')

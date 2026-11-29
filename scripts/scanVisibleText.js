@@ -14,7 +14,11 @@ const CHAR_RE = /[—←-⇿⟰-⟿⤀-⥿⬀-⯿➔-➾▲-◅]/u
 const ENTITY_RE = /&(?:mdash|rarr|larr|uarr|darr|harr|rArr|lArr|hArr|#8212|#x2014|#8592|#8593|#8594|#8595|#x2190|#x2192);/i
 const SEQ_RE = /->|=>/
 
+// Satu-satunya pengecualian: baris peta gaya mammoth yang UTUH (sintaks pustaka, tidak tampil ke pengguna). Teks lain tidak dikecualikan.
+const LIBRARY_SYNTAX = /^p\[style-name='[A-Za-z ]+'\] => h[1-6]\.[a-z-]+:fresh$/
+
 function problems(text) {
+  if (LIBRARY_SYNTAX.test(text)) return []
   const out = []
   const m = text.match(CHAR_RE)
   if (m) out.push(m[0] === '—' ? 'em dash (U+2014)' : `tanda panah (${m[0]})`)

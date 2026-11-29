@@ -41,6 +41,28 @@ export async function apiFetch(path, { method = 'GET', body } = {}) {
   return json.data
 }
 
+// Unggah biner (satu berkas) dengan nama di header; envelope dan penanganan galat sama dengan apiFetch.
+export async function apiUpload(path, file) {
+  let res
+  try {
+    res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }, body: file })
+  } catch {
+    const err = new Error('Tidak dapat terhubung ke server. Periksa koneksi Anda.')
+    err.code = 'NETWORK'
+    throw err
+  }
+  let json = null
+  try { json = await res.json() } catch { /* bukan JSON */ }
+  if (!res.ok || !json || json.success !== true) {
+    const err = new Error(json?.error?.message || (res.status === 413 ? 'Berkas terlalu besar. Maksimal 15 MB.' : 'Unggahan gagal. Coba lagi.'))
+    err.code = json?.error?.code || 'UNKNOWN'
+    err.status = res.status
+    err.details = json?.error?.details
+    throw err
+  }
+  return json.data
+}
+
 // Hanya izinkan redirect ke path internal; cegah open redirect (//evil.com, https://evil.com, /\evil.com).
 export function safeCallbackUrl(value, fallback = '/dashboard') {
   if (typeof value !== 'string') return fallback

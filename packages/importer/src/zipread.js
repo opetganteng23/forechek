@@ -6,7 +6,7 @@ const { AppError } = require('@publication-prepare/core')
 // Batas: ukuran arsip, jumlah entri, ukuran terurai per entri dan total, rasio kompresi (anti zip bomb), nama entri (tanpa path
 // traversal), tanpa enkripsi/ZIP64, metode hanya STORE/DEFLATE, rentang data tidak boleh tumpang tindih, ukuran dan CRC harus cocok.
 const DEFAULT_LIMITS = Object.freeze({
-  maxArchiveBytes: 5 * 1024 * 1024,
+  maxArchiveBytes: 15 * 1024 * 1024, // D16-05: draf Word nyata sering memuat gambar; batas terurai/rasio/waktu di bawah tetap menjaga
   maxEntries: 2000,
   maxEntryBytes: 20 * 1024 * 1024,
   maxTotalBytes: 50 * 1024 * 1024,

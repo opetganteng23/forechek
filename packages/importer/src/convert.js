@@ -9,6 +9,8 @@ const { parseHtml, toMarkdown } = require('./htmlToMarkdown')
 // Gambar hanya dihitung (tidak dibaca/disimpan); akses berkas eksternal dimatikan; perubahan terlacak memakai versi akhir
 // (mammoth memasukkan sisipan dan mengabaikan hapusan).
 const TITLE_MARK = 'doc-title'
+// Sintaks peta gaya pustaka mammoth (konfigurasi, tidak pernah tampil ke pengguna).
+const STYLE_MAP = ["p[style-name='Title'] => h1.doc-title:fresh", "p[style-name='Judul'] => h1.doc-title:fresh"]
 
 function notCarried(f) {
   const out = []
@@ -34,7 +36,7 @@ async function convertDocx(buffer, { filename = '', limits } = {}) {
       {
         externalFileAccess: false,
         convertImage: mammoth.images.imgElement(async () => ({ src: '' })),
-        styleMap: [`p[style-name='Title'] => h1.${TITLE_MARK}:fresh`, `p[style-name='Judul'] => h1.${TITLE_MARK}:fresh`]
+        styleMap: STYLE_MAP
       }
     )
   } catch (err) {

@@ -9,6 +9,8 @@ const PLAN = { admin: 'Admin', free: 'Trial', pro: 'Pro', institutional: 'Instit
 export default function DashboardHome() {
   const [state, setState] = useState({ loading: true, projects: [], me: null, error: '' })
 
+  const [steps, setSteps] = useState({})
+
   const load = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: '' }))
     try {
@@ -20,6 +22,16 @@ export default function DashboardHome() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  // Langkah berikutnya untuk lima paper terakhir (dihitung server tanpa AI).
+  const ids = state.projects.slice(0, 5).map((p) => p._id).join(',')
+  useEffect(() => {
+    let alive = true
+    for (const id of ids.split(',').filter(Boolean)) {
+      apiFetch(`/api/projects/${id}/progress`).then((d) => alive && setSteps((s) => ({ ...s, [id]: d.nextStep }))).catch(() => {})
+    }
+    return () => { alive = false }
+  }, [ids])
 
   const { projects, me, loading } = state
   const recent = projects.slice(0, 5)
@@ -36,7 +48,7 @@ export default function DashboardHome() {
 
   return (
     <div>
-      <PageHeader title="Beranda" description={me ? `Selamat datang, ${me.name}.` : 'Ringkasan akun dan paper Anda.'} actions={<Link href="/dashboard/projects" className="btn-primary">Kelola paper</Link>} />
+      <PageHeader title="Beranda" description={me ? `Selamat datang, ${me.name}.` : 'Ringkasan akun dan paper Anda.'} actions={<><Link href="/dashboard/projects?impor=1" className="btn-secondary" data-testid="home-import">Sudah punya draf? Impor dari Word</Link><Link href="/dashboard/projects" className="btn-primary">Kelola paper</Link></>} />
 
       {state.error && <ErrorState message={state.error} onRetry={load} />}
 
@@ -85,7 +97,10 @@ export default function DashboardHome() {
                   {recent.map((p) => (
                     <li key={p._id}>
                       <Link href={`/dashboard/projects/${p._id}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-ink">
-                        <span className="truncate font-medium text-ink">{p.title}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-ink">{p.title}</span>
+                          {steps[p._id] && <span className="mt-0.5 block truncate text-xs text-ink-faint" data-testid={`home-step-${p._id}`}>Berikutnya: {steps[p._id].title}</span>}
+                        </span>
                         <span className="flex-none text-xs text-ink-faint">{new Date(p.updatedAt).toLocaleDateString('id-ID')}</span>
                       </Link>
                     </li>

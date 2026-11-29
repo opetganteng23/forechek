@@ -14,6 +14,10 @@ import { useConfirm } from '../providers/ConfirmProvider'
 import EditsTab from './EditsTab'
 import ExportTab from './ExportTab'
 import IndicatorsTab from './IndicatorsTab'
+import ImportPanel from './ImportPanel'
+import NextStepPanel from './NextStepPanel'
+import GapTab from './GapTab'
+import ChecklistTab from './ChecklistTab'
 
 const MAX_BYTES = 1_000_000
 const CONF = {
@@ -27,7 +31,7 @@ const KEY_LABEL = {
   acknowledgements: 'Ucapan terima kasih', declarations: 'Pernyataan', references: 'Referensi'
 }
 
-const TABS = [['naskah', 'Naskah'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['kesiapan', 'Kesiapan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
+const TABS = [['naskah', 'Naskah'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
 
 export default function Workspace({ projectId }) {
   const confirm = useConfirm()
@@ -42,6 +46,11 @@ export default function Workspace({ projectId }) {
   const [msg, setMsg] = useState({ kind: 'info', text: '' })
   const [conflict, setConflict] = useState(false)
   const [debounced, setDebounced] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [progressKey, setProgressKey] = useState(0) // naik saat keadaan paper berubah agar langkah berikutnya dihitung ulang
+  useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('impor') === '1') setImporting(true)
+  }, [])
   const originRef = useRef('paste')
   const taRef = useRef(null)
   const fileRef = useRef(null)
@@ -208,6 +217,8 @@ export default function Workspace({ projectId }) {
         ))}
       </div>
 
+      {!archived && <NextStepPanel projectId={projectId} refreshKey={`${project.revision}-${project.venueSlug}-${progressKey}-${tab}`} archived={archived} onGo={(t) => { setTab(t); if (t === 'chat') setChatMounted(true) }} />}
+
       {tab === 'naskah' && (
         <section>
           {archived && <Alert kind="info">Proyek diarsipkan. Pulihkan di tab Pengaturan untuk mengubah naskah.</Alert>}
@@ -222,7 +233,15 @@ export default function Workspace({ projectId }) {
             </div>
           )}
 
+          {importing && <ImportPanel projectId={projectId} dirty={dirty} archived={archived} onClose={() => setImporting(false)} onImported={async () => { await fetchProject(); setImporting(false); setMsg({ kind: 'success', text: 'Hasil impor tersimpan sebagai versi baru.' }); setProgressKey((k) => k + 1) }} />}
+          {!importing && !source.trim() && !archived && (
+            <div className="mb-3 rounded-lg border border-base-border bg-white px-4 py-3 text-sm text-ink-soft">
+              Sudah punya draf? <button type="button" className="font-medium text-ink underline" onClick={() => setImporting(true)}>Impor dari Word</button>, atau tempel teks di bawah.
+            </div>
+          )}
+
           <div className="mb-3 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => setImporting((v) => !v)} disabled={archived} className="btn-secondary" data-testid="open-import">Impor dari Word</button>
             <button onClick={() => fileRef.current?.click()} disabled={archived} className="btn-secondary">Muat berkas</button>
             <input ref={fileRef} type="file" accept=".tex,.md,.markdown,.txt" className="hidden" onChange={onFile} />
             <label className="text-sm text-ink-soft">
@@ -304,6 +323,10 @@ export default function Workspace({ projectId }) {
       {tab === 'referensi' && <ReferencesTab projectId={projectId} />}
 
       {tab === 'kesiapan' && <ReportTab projectId={projectId} project={project} onProjectChange={setProject} />}
+
+      {tab === 'kesenjangan' && <GapTab projectId={projectId} revision={project.revision} onGo={setTab} />}
+
+      {tab === 'daftar' && <ChecklistTab projectId={projectId} archived={archived} onChange={() => setProgressKey((k) => k + 1)} />}
 
       {tab === 'usulan' && <EditsTab projectId={projectId} revision={project.revision} dirty={dirty} onAccepted={fetchProject} />}
 
