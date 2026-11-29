@@ -96,6 +96,15 @@ const upload = (C, pid, buf, name = 'naskah.docx', headers = {}) =>
   const U4 = await makeUser(db, 't9e'); const p4big = await mk(U4.C, 'Draf besar')
   const okBig = await upload(U4.C, p4big, big15, 'besar.docx')
   check(`draf ${(big15.length / 1048576).toFixed(1)} MB berisi media: 201 pratinjau`, okBig.status === 201 && okBig.body.data.preview.summary.sections.length >= 1, [okBig.status, okBig.body?.error])
+  // DTD: media dibuang tanpa diurai (diterima); bagian yang diurai tetap ditolak
+  const xxe = '<?xml version="1.0"?><!DOCTYPE svg SYSTEM "file:///etc/passwd"><svg/>'
+  const withEntry = (name) => makeDocx(para('Draf Vektor', { style: 'Title' }) + para('Pendahuluan', { style: 'Heading1' }) + para(`${lorem(60)}.`), { extra: [{ name, data: xxe }] })
+  const U5 = await makeUser(db, 't9f'); const p5x = await mk(U5.C, 'Vektor')
+  const svgOk = await upload(U5.C, p5x, withEntry('word/media/gambar.svg'), 'vektor.docx')
+  check('SVG ber-DOCTYPE di word/media: diterima 201', svgOk.status === 201 && svgOk.body.data.preview.summary.sections.length >= 1, [svgOk.status, svgOk.body?.error])
+  const parsed = []
+  for (const name of ['word/footnotes.xml', 'customXml/item1.xml', 'word/data.bin']) parsed.push([name, await upload(U5.C, p5x, withEntry(name), 'x.docx')])
+  check('DOCTYPE pada bagian yang diurai: 400 XML_DTD', parsed.every(([, r]) => r.status === 400 && r.body?.error?.details?.code === 'XML_DTD'), parsed.map(([n, r]) => `${n}:${r.status}:${r.body?.error?.details?.code}`))
   check('server tetap sehat setelah penolakan', (await upload(U2.C, p2, goodDoc())).status === 201)
   const limited = []
   for (let i = 0; i < 4; i++) limited.push((await upload(U2.C, p2, goodDoc())).status)

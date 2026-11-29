@@ -3,8 +3,9 @@ const { AppError } = require('@publication-prepare/core')
 const { createZip } = require('@publication-prepare/export')
 const { readZip } = require('./zipread')
 const { decode } = require('./htmlToMarkdown')
-// Media dan objek tertanam tidak pernah dibaca saat konversi (gambar hanya dihitung): setelah diverifikasi, isinya dikosongkan
-// agar arsip rakitan ulang tetap kecil dan memori worker tidak ikut membengkak mengikuti ukuran gambar.
+// Media dan objek tertanam tidak pernah dibaca saat konversi (gambar hanya dihitung). Isinya DIBUANG: arsip rakitan ulang memuat
+// entri kosong, sehingga pengurai tidak pernah melihat isinya (sekalipun sebuah relasi menunjuk ke sana). Karena itu entri ini
+// tidak dipindai DTD/UTF-16 (D16-07). Setiap entri lain diteruskan ke pengurai dan WAJIB dipindai.
 const UNUSED_BINARY = /^word\/(media|embeddings|fonts)\//i
 
 // Pemeriksaan keamanan DOCX (data tak tepercaya) sebelum konversi:
@@ -26,7 +27,7 @@ function isUtf16Xml(d) {
   return (d[0] === 0x3c && d[1] === 0) || (d[0] === 0 && d[1] === 0x3c)
 }
 
-// Diterapkan pada SEMUA entri arsip (mammoth mengikuti target relasi apa pun ekstensinya).
+// Diterapkan pada semua entri yang isinya diteruskan ke pengurai (mammoth mengikuti target relasi apa pun ekstensinya).
 function assertNoXmlThreat(entry) {
   if (isUtf16Xml(entry.data)) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
   if (DTD_RE.test(entry.data.toString('latin1'))) throw reject('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan')
@@ -94,7 +95,7 @@ function guardDocx(buffer, { filename = '', limits } = {}) {
   if (filename && !/\.docx$/i.test(filename)) throw reject('TYPE_REJECTED', 'Hanya berkas .docx yang didukung')
   if (Buffer.isBuffer(buffer) && buffer.length >= 8 && buffer.subarray(0, 8).equals(OLE)) throw reject('TYPE_REJECTED', 'Berkas ini format Word lama (.doc) atau terenkripsi. Simpan ulang sebagai .docx tanpa kata sandi.')
   const entries = readZip(buffer, limits)
-  for (const x of entries) assertNoXmlThreat(x)
+  for (const x of entries) if (!UNUSED_BINARY.test(x.name)) assertNoXmlThreat(x)
   const byName = new Map(entries.map((x) => [x.name, x]))
   if (!byName.has('[Content_Types].xml') || !byName.has('word/document.xml')) throw reject('NOT_DOCX', 'Berkas bukan dokumen Word (.docx) yang valid')
   if (entries.some((x) => /(^|\/)(vbaProject\.bin|vbaData\.xml)$/i.test(x.name) || /\.(exe|dll|bat|cmd|vbs|js|jar)$/i.test(x.name))) throw reject('MACRO', 'Dokumen memuat makro atau berkas yang dapat dieksekusi. Simpan ulang tanpa makro.')
@@ -104,7 +105,8 @@ function guardDocx(buffer, { filename = '', limits } = {}) {
   let externalRelations = 0
   const clean = []
   for (const x of entries) {
-    if (/\.(xml|rels)$/i.test(x.name)) {
+    if (UNUSED_BINARY.test(x.name)) clean.push({ name: x.name, data: Buffer.alloc(0) })
+    else if (/\.(xml|rels)$/i.test(x.name)) {
       let text = decodeXml(x)
       if (/\.rels$/i.test(x.name)) {
         const r = neutralizeRels(text)
@@ -112,7 +114,7 @@ function guardDocx(buffer, { filename = '', limits } = {}) {
         externalRelations += r.external
       }
       clean.push({ name: x.name, data: Buffer.from(text, 'utf8') })
-    } else clean.push({ name: x.name, data: UNUSED_BINARY.test(x.name) ? Buffer.alloc(0) : x.data })
+    } else clean.push({ name: x.name, data: x.data })
   }
   const doc = decodeXml(byName.get('word/document.xml'))
   const features = { ...analyzeDocument(doc, byName.get('word/settings.xml')), externalRelations }

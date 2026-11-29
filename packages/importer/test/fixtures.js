@@ -52,11 +52,11 @@ function documentXml(body) {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}</w:body></w:document>`
 }
 
-function makeDocx(body, { extra = [], contentTypes = TYPES, docRels = '', documentRaw } = {}) {
+function makeDocx(body, { extra = [], contentTypes = TYPES, docRels = '', documentRaw, rootRels = ROOT_RELS } = {}) {
   const rels = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${docRels}</Relationships>`
   return rawZip([
     { name: '[Content_Types].xml', data: contentTypes },
-    { name: '_rels/.rels', data: ROOT_RELS },
+    { name: '_rels/.rels', data: rootRels },
     { name: 'word/document.xml', data: documentRaw ?? documentXml(body) },
     { name: 'word/styles.xml', data: STYLES },
     { name: 'word/_rels/document.xml.rels', data: rels },

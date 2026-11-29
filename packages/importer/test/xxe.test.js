@@ -1,18 +1,21 @@
 'use strict'
-// XXE: DTD/ENTITY dan XML UTF-16 ditolak pada SEMUA entri arsip, apa pun nama dan ekstensinya.
+// XXE: DTD/ENTITY dan XML UTF-16 ditolak pada setiap entri yang diteruskan ke pengurai, apa pun nama dan ekstensinya.
+// Media, objek tertanam, dan font (word/media, word/embeddings, word/fonts) dibuang sebelum diurai, sehingga tidak dipindai (D16-07).
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
 const { convertDocx, guardDocx, importDocx } = require('../index')
 const { makeDocx, para } = require('./fixtures')
+const { readZip } = require('../src/zipread')
 
 const codeOf = async (fn) => { try { await fn(); return null } catch (e) { return e.details?.code || e.code } }
 const docWith = (name, data) => makeDocx(para('Judul', { style: 'Title' }) + para('Teks.'), { extra: [{ name, data }] })
 
 const NAMES = [
   'word/tambahan.xml', 'word/_rels/tambahan.xml.rels', 'word/gambar.vml', 'word/data.bin', 'word/tanpaekstensi', 'word/Campur.XmL',
-  'CustomXml/Item1.XML', 'customXml/_rels/ITEM1.RELS', 'docProps/benda', 'word/media/gambar.svg', 'word/embeddings/objek.BIN', 'lain/diluar.dat'
+  'CustomXml/Item1.XML', 'customXml/_rels/ITEM1.RELS', 'docProps/benda', 'lain/diluar.dat', 'word/medialain.svg', 'media/gambar.svg'
 ]
+const DISCARDED = ['word/media/gambar.svg', 'word/media/sub/dalam.xml', 'word/media/_rels/x.rels', 'Word/Media/BESAR.SVG', 'word/embeddings/objek.BIN', 'word/fonts/huruf.odttf']
 const DOCTYPE = '<?xml version="1.0"?><!DOCTYPE r SYSTEM "file:///etc/passwd"><r/>'
 const ENTITY = '<?xml version="1.0"?><r><!ENTITY x SYSTEM "http://x.example/a">&x;</r>'
 const MIXED = '<?xml version="1.0"?>\n<!DoCtYpE r [<!eNtItY a "b">]><r/>'
@@ -44,6 +47,32 @@ test('entri UTF-16 (LE/BE, dengan atau tanpa BOM) ditolak XML_ENCODING; UTF-32 d
     }
     assert.equal(await codeOf(() => guardDocx(docWith(name, utf32le(DOCTYPE)), { filename: 'a.docx' })), 'XML_DTD', `${name} UTF-32`)
   }
+})
+
+test('media, objek tertanam, dan font ber-DOCTYPE atau UTF-16 diterima, dan isinya tidak diteruskan ke pengurai', async () => {
+  const svg = '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg/>'
+  for (const name of DISCARDED) {
+    for (const [label, data] of [['SVG DOCTYPE', Buffer.from(svg)], ['ENTITY', Buffer.from(ENTITY)], ['UTF-16', utf16le(DOCTYPE)]]) {
+      const clean = readZip(guardDocx(docWith(name, data), { filename: 'a.docx' }).buffer)
+      assert.equal(clean.find((x) => x.name === name).data.length, 0, `${name} ${label}: isi harus dibuang`)
+    }
+  }
+  const r = await importDocx(docWith('word/media/gambar.svg', Buffer.from(svg)), { filename: 'a.docx' })
+  assert.match(r.markdown, /Teks\./)
+})
+
+test('relasi yang menunjuk bagian utama ke berkas media ber-XXE: isinya tidak pernah diurai', async () => {
+  const secret = 'RAHASIA-MEDIA-XXE'
+  const evil = `<?xml version="1.0"?><!DOCTYPE w:document [<!ENTITY x "${secret}">]><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${secret}&x;</w:t></w:r></w:p></w:body></w:document>`
+  const rootRels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/media/utama.xml"/></Relationships>'
+  const doc = makeDocx(para('Teks asli.'), { extra: [{ name: 'word/media/utama.xml', data: evil }], rootRels })
+  const out = await importDocx(doc, { filename: 'a.docx' }).then((r) => r.markdown, (e) => `ditolak ${e.details?.code || e.code}`)
+  assert.equal(out, 'ditolak CONVERT_FAILED') // pengurai hanya melihat entri kosong
+})
+
+test('bagian yang diurai tetap ditolak walau arsip juga memuat media ber-DOCTYPE', async () => {
+  const doc = makeDocx(para('Teks.'), { extra: [{ name: 'word/media/gambar.svg', data: DOCTYPE }, { name: 'word/footnotes.xml', data: DOCTYPE }] })
+  assert.equal(await codeOf(() => guardDocx(doc, { filename: 'a.docx' })), 'XML_DTD')
 })
 
 test('penolakan berlaku lewat jalur worker dengan kode yang sama dan pesan yang jelas', async () => {
