@@ -5,7 +5,7 @@ const { normalizeSource, MAX_SOURCE_BYTES } = require('./parser')
 const LANGUAGES = ['indonesia', 'english']
 const PUBLICATION_TYPES = ['conference', 'journal', 'unspecified']
 const FORMATS = ['latex', 'markdown']
-const ORIGINS = ['paste', 'upload', 'user_edit', 'ai_edit_accepted', 'restore']
+const ORIGINS = ['paste', 'upload', 'user_edit', 'ai_edit_accepted', 'restore', 'docx_import']
 const VENUE_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,59}$/
 
 function bad(msg) {

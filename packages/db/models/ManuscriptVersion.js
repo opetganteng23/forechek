@@ -11,7 +11,7 @@ const ManuscriptVersionSchema = new mongoose.Schema(
     checksum: { type: String, required: true },
     origin: {
       type: String,
-      enum: ['paste', 'upload', 'user_edit', 'ai_edit_accepted', 'restore'],
+      enum: ['paste', 'upload', 'user_edit', 'ai_edit_accepted', 'restore', 'docx_import'],
       default: 'user_edit'
     },
     note: { type: String, maxlength: 200, default: null },

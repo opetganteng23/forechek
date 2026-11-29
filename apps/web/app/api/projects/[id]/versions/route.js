@@ -12,7 +12,7 @@ export const POST = withApi(
   async ({ request, session, params }) => {
     const body = await readJson(request, 2_500_000)
     // Asal 'ai_edit_accepted' dan 'restore' hanya boleh dibuat server (terima usulan / pulihkan versi): klien tidak boleh memalsukan jejak asal.
-    if (['ai_edit_accepted', 'restore'].includes(body.origin)) throw new AppError('VALIDATION_ERROR', 'origin tidak boleh diatur klien')
+    if (['ai_edit_accepted', 'restore', 'docx_import'].includes(body.origin)) throw new AppError('VALIDATION_ERROR', 'origin tidak boleh diatur klien')
     const svc = await projects()
     const result = await svc.saveVersion(session.user.id, params.id, body)
     return result.unchanged ? result : created(result)

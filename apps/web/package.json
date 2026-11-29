@@ -10,6 +10,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "@publication-prepare/importer": "*",
     "@publication-prepare/ai": "*",
     "@publication-prepare/checks": "*",
     "@publication-prepare/core": "*",

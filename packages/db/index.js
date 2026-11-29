@@ -3,6 +3,8 @@ const dbConnect = require('./connection')
 
 const User = require('./models/User')
 const Setting = require('./models/Setting')
+const ImportSession = require('./models/ImportSession')
+const GapReport = require('./models/GapReport')
 const Project = require('./models/Project')
 const ManuscriptVersion = require('./models/ManuscriptVersion')
 const Message = require('./models/Message')
@@ -29,6 +31,8 @@ module.exports = {
   ...cascade,
   User,
   Setting,
+  ImportSession,
+  GapReport,
   Project,
   ManuscriptVersion,
   Message,

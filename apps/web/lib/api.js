@@ -36,9 +36,14 @@ export async function enforceLimit({ name, key, windowMs, max }) {
 
 // Batas ukuran ditegakkan pada byte yang BENAR-BENAR dibaca (bukan hanya Content-Length, QA-11): aliran dihentikan saat melewati batas.
 async function readBodyText(request, maxBytes) {
+  return (await readBytes(request, maxBytes)).toString('utf8').replace(/^\uFEFF/, '') // BOM tidak boleh merusak JSON (perilaku request.json() sebelumnya)
+}
+
+// Batas ukuran ditegakkan pada byte yang benar-benar dibaca (JSON maupun unggahan biner).
+export async function readBytes(request, maxBytes) {
   const declared = Number(request.headers.get('content-length') || 0)
   if (declared > maxBytes) throw new AppError('PAYLOAD_TOO_LARGE', 'Ukuran permintaan terlalu besar')
-  if (!request.body) return ''
+  if (!request.body) return Buffer.alloc(0)
   const reader = request.body.getReader()
   const chunks = []
   let total = 0
@@ -52,7 +57,7 @@ async function readBodyText(request, maxBytes) {
     }
     chunks.push(value)
   }
-  return Buffer.concat(chunks).toString('utf8').replace(/^﻿/, '') // BOM tidak boleh merusak JSON (perilaku request.json() sebelumnya)
+  return Buffer.concat(chunks)
 }
 
 // Pemeriksaan Origin (QA-18): permintaan pengubah-status dari browser dengan Origin asing ditolak. Tanpa header Origin

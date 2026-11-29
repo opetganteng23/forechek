@@ -17,7 +17,10 @@ const ProjectSchema = new mongoose.Schema(
     versionCount: { type: Number, default: 0 },
     retentionDays: { type: Number, default: null },
     retentionExpiresAt: { type: Date, default: null },
-    lastActivityAt: { type: Date, default: Date.now }
+    lastActivityAt: { type: Date, default: Date.now },
+    // Tahap 9: pilihan pengguna untuk papan bagian dan daftar periksa submit.
+    sectionBoard: { type: mongoose.Schema.Types.Mixed, default: {} },
+    submitChecklist: { type: mongoose.Schema.Types.Mixed, default: {} }
   },
   { timestamps: true }
 )
