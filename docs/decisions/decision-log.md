@@ -353,3 +353,12 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 ### D16-06 - Penetralan relasi eksternal gagal-tertutup (temuan reviewer Tahap 9)
 - Pola lama `<Relationship\b[^>]*>` terpotong pada ">" di dalam nilai atribut; probe tambahan menunjukkan celah yang sama untuk kutip tunggal berisi ">", prefiks namespace, dan entitas pada `TargetMode`. Kini tag dicocokkan utuh per atribut berkutip, nilai `TargetMode` didekode, komentar dibuang, dan berkas relasi dengan elemen yang tidak dapat diurai utuh DITOLAK (`XML_MALFORMED`).
 - nginx: location khusus unggah impor `client_max_body_size 16m`; `nginx -t` TIDAK DIVERIFIKASI (nginx tidak tersedia di mesin pengembangan).
+
+### D16-07 - Pemindaian DTD hanya pada bagian yang diurai (menutup O-20)
+- Entri di `word/media`, `word/embeddings`, dan `word/fonts` tidak lagi dipindai DTD, ENTITY, atau UTF-16: isinya DIBUANG (entri kosong pada arsip rakitan ulang), sehingga pengurai tidak pernah melihatnya, sekalipun sebuah relasi menunjuk ke sana (diuji). Akibatnya draf berisi SVG ber-`DOCTYPE` kini diterima.
+- Aturan tunggal yang harus dijaga: entri dilewati dari pemindaian HANYA bila isinya dibuang. Semua entri lain, apa pun nama dan ekstensinya (termasuk gambar di luar ketiga folder itu), tetap dipindai dan ditolak. Batas ukuran, rasio, CRC, serta penolakan makro dan berkas yang dapat dieksekusi tetap berlaku untuk semua entri.
+
+### D16-08 - Gerbang QA permanen dan dependensi uji
+- `scripts/qa/gate.sh` menjalankan lint, unit, build, semua e2e, proxy, delapan skrip UI, dan audit klik dengan batas waktu, log per tahap, dan ringkasan; semua keluaran di `.qa-out/` (diabaikan git). Tujuh skrip UI lama dipulihkan dari riwayat sesi kerja ke `scripts/qa/` dengan pembantu bersama `ui-lib.js` (menutup O-17).
+- Dependensi PENGEMBANGAN di akar repo, versi dipin: `puppeteer-core` 25.19.0 (Apache-2.0, butuh Node 22.12 atau lebih baru) dan `mongodb-memory-server-core` 10.4.3 (MIT). Keduanya tidak mengunduh apa pun saat `npm install`; binari mongod diambil dari cache paket dan diunduh bila belum ada. `puppeteer-core` 23.11.1 sempat dicoba dan ditolak karena menambah 9 temuan audit tingkat tinggi.
+- `npm audit` sesudah pemasangan sama dengan sebelumnya: 11 temuan termasuk dependensi pengembangan (6 sedang, 4 tinggi, 1 kritis); `--omit=dev` 2 temuan (next kritis, postcss tinggi), temuan lama yang sudah dicatat.

@@ -45,6 +45,10 @@ Thumbs.db
 *.tgz
 .turbo/
 
+# Keluaran gerbang QA (scripts/qa/gate.sh) dan skrip UI
+.qa-out/
+.audit-result.json
+
 # Environment (BLOK 0): semua varian .env diabaikan kecuali contoh
 .env.*
 !.env.example
