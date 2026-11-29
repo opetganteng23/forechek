@@ -328,3 +328,18 @@ Keputusan Tahap 0. Karena pemilik produk meminta implementasi dimulai tanpa menj
 - Animasi hanya `transform` dan `opacity` (`.il-*` di `globals.css`); statis (semua centang terlihat) bila `prefers-reduced-motion`. SVG berperan `img` dengan `aria-label` bermakna; bagian dekoratif `aria-hidden`.
 - Hero dua kolom (teks kiri, ilustrasi kanan) dengan latar kertas hanya di sisi kanan (prop `only` pada `PaperBackdrop`), karena lembar di sisi kiri menimpa judul pada tangkapan layar awal. Cara kerja: satu baris horizontal (garis penghubung polos di desktop, ditumpuk di mobile); fitur: grid 2 kolom di samping layar Kesiapan; ilustrasi mengecil mengikuti lebar (SVG `viewBox`), tidak dipotong.
 - Bobot: rute `/` tetap 178 B (First Load JS 96,2 kB bersama), tanpa berkas gambar baru.
+
+## D16 - Tahap 9 dan 10 (branch feature/tahap-9-10)
+Catatan penomoran: permintaan menyebut "D13-xx", tetapi D13 sampai D15 sudah dipakai, sehingga keputusan tahap ini memakai D16-xx.
+
+### D16-01 - Berkas Word asli tidak disimpan
+Setelah impor hanya teks hasil impor yang DIKONFIRMASI pengguna yang disimpan (versi naskah, asal "docx_import"). Sesi pratinjau hanya memuat teks hasil konversi dan ringkasan, milik pengguna, kedaluwarsa 1 jam (indeks TTL), dihapus saat konfirmasi atau pembatalan. Byte berkas asli tidak pernah ditulis ke disk atau database.
+
+### D16-02 - Label aturan hasil ekstraksi
+Aturan yang diekstrak dari pedoman atau template berlabel "dari berkas Anda, belum dikonfirmasi" sampai pengguna menekan Benar atau Ubah. Hanya aturan terkonfirmasi yang dipakai pemeriksaan; laporan memakai kalimat "berdasarkan aturan yang Anda konfirmasi", tidak pernah "sesuai aturan jurnal".
+
+### D16-03 - Mode peninjau sebelum editor Word penuh
+Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninjau daftar hal yang tidak terbawa. Editor Word penuh tidak dibuat.
+
+### D16-04 - Pustaka dan parser
+`mammoth` 1.12.1 (BSD-2-Clause, dipin persis; versi ini sudah terpasang) untuk konversi di worker. Sebelum diteruskan ke mammoth, arsip dibaca oleh pembaca ZIP sendiri yang ketat lalu dirakit ulang (metode STORE) hanya dari entri yang lolos, sehingga tidak ada perbedaan tafsir antar parser. `jszip` (dependensi mammoth) berlisensi MIT atau GPL; dipakai di bawah opsi MIT. `npm audit --omit=dev` pada awal tahap: 2 kerentanan lama (next kritis, postcss tinggi) yang sudah dicatat sebelumnya; tidak ada temuan baru dari penambahan ini.

@@ -33,6 +33,15 @@ Angka tes unit terakhir (`npm test`, 11 workspace): ai 65, checks 62, core 58, d
 | Tambahan 3 | Superadmin, harga paket dinamis, CRUD pengguna bertabel + filter, pemantauan paper semua pengguna, paper sendiri bertabel, logo simbol + favicon transparan, tautan AILO, kertas mengetik (D14) | LULUS (SMTP, Midtrans, Google, Lighthouse TIDAK DIVERIFIKASI) | unit 453/453; e2e admin 52, superadmin 38, trial 16, hardening 42, edits 57, report 41, references 70, chat 45, indicators 20, webhook 14, proxy 1+2; UI lama 32/27/20/18/20/17/11; audit klik 27 halaman, 191 tautan (164 diklik), 201 tombol (182 diklik), 0 masalah; 45 keadaan x 2 ukuran |
 | Tambahan 4 | Landing visual dan mudah dipindai: ilustrasi SVG original (hero, 4 langkah, layar Kesiapan, alur persetujuan), teks kartu dipangkas dan diuji (D15) | LULUS | unit 457/457; lint 0 error; build hijau (rute / 178 B, First Load JS bersama 87,3 kB tanpa bitmap baru); audit klik 27 halaman, 191 tautan (164 diklik), 198 tombol (179 diklik), 0 masalah; tangkapan layar landing 1440x900 (hero dan halaman penuh), 768, 390 |
 
+## Tahap 9 sampai 14 (addendum MTS v3.1)
+Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | SEDANG DIKERJAKAN |
+| 10 | Target dari pedoman teks dan template LaTeX | BELUM (menunggu gerbang Tahap 9) |
+| 11 sampai 14 | Pemandu penulisan, gambar, Mermaid/template, ekspor Word/draw.io/CSV | BELUM, di luar lingkup saat ini |
+
 ## Keputusan sementara (provisional) yang perlu disetujui pemilik produk
 Lihat [decision-log](../decisions/decision-log.md) dan HANDOVER bagian 2: D3-02, D3-03, D3-06, D3-08, D4-02, D5-01..05, harga/kuota (D0-07), retensi (D0-08). Rumus kesiapan `formula-provisional-0.1`, ambang literatur, kuota, dan batas agen semuanya PROVISIONAL.
 
