@@ -1,7 +1,16 @@
-# DEPLOY - Forechek di server Linux (Biznet Gio) dengan pm2 + nginx
+# DEPLOY - Forechek di server Linux (Biznet Gio) dengan pm2 dan reverse proxy
 
-Target: `https://forechek.ailo.ai.id` (DNS sudah ada, A/AAAA ke IP server). Ubuntu 22.04/24.04. Satu instance aplikasi (pm2 fork) di belakang nginx.
-Skrip: [`deploy/scripts/`](../deploy/scripts), nginx: [`deploy/nginx/forechek.conf`](../deploy/nginx/forechek.conf), pm2: [`ecosystem.config.js`](../ecosystem.config.js).
+## Proxy mana yang dipakai produksi: **Caddy**
+
+Server produksi `https://forechek.ailo.ai.id` memakai **Caddy**, bukan nginx. Ikuti **bagian 3A**. Sumber:
+1. Header respons publik pada 2026-11-29 memuat `Via: 1.1 Caddy` (periksa sendiri: `curl -sSI https://forechek.ailo.ai.id/`).
+2. `docs/decisions/decision-log.md` D12-04: pemeriksaan server (2026-11-17) menemukan port 80 dan 443 dipegang container `ailabs-deploy-caddy-1`; Forechek ditambahkan sebagai satu blok di Caddyfile bersama.
+3. Berkas di repo: [`deploy/shared-host/`](../deploy/shared-host) (blok Caddy dan konfigurasi pm2 server itu).
+
+Bagian 1, 3, dan sebagian bagian 2 serta 4 di bawah (nginx, certbot, `/var/www/forechek`) adalah **alternatif untuk VPS khusus** dan tidak dipakai di server produksi saat ini.
+
+Target: `https://forechek.ailo.ai.id` (DNS sudah ada, A/AAAA ke IP server). Ubuntu 22.04/24.04. Satu instance aplikasi (pm2 fork) di belakang reverse proxy.
+Skrip: [`deploy/scripts/`](../deploy/scripts), nginx (alternatif): [`deploy/nginx/forechek.conf`](../deploy/nginx/forechek.conf), pm2 (alternatif): [`ecosystem.config.js`](../ecosystem.config.js).
 
 > **Status verifikasi:** sintaks skrip (`bash -n`), `ecosystem.config.js`, dan alur deploy sampai langkah build (dengan `npm`/`pm2` tiruan) sudah diuji; **symlink atomik, pm2, nginx, certbot, mongodump, dan restore BELUM diuji di server nyata** (mesin pengembangan Windows tanpa Linux). Jalankan checklist "Uji pasca-deploy" dan "Uji restore" di bawah dan catat hasilnya di `docs/ops/RUNBOOK.md`.
 
@@ -56,7 +65,42 @@ cd /var/www/forechek/source && npm ci && cp ../shared/.env.local apps/web/.env.l
 ```
 Semua butir wajib harus `LULUS`; butir fitur yang belum Anda konfigurasi boleh `DILEWATI`. (Hapus `apps/web/.env.local` salinan itu setelahnya; `deploy.sh` membuat tautan sendiri.)
 
-## 3. nginx + TLS
+## 3A. Server produksi: Caddy (server bersama)
+
+Tata letak di server (pengguna `ailolabs`): `~/apps/forechek/releases/<waktu>` (satu rilis per folder), symlink `current`, env di `shared/.env.local` (`chmod 600`), log di `logs/`, pm2 memakai [`deploy/shared-host/ecosystem.config.js`](../deploy/shared-host/ecosystem.config.js) (nama `forechek`, mendengar hanya di `172.19.0.1:5021`, `max_memory_restart 600M`). Caddy berjalan di Docker (`ailabs-deploy-caddy-1`) dan memakai `~/ailabs-deploy/Caddyfile` yang berisi banyak situs lain: **ubah hanya blok Forechek**.
+
+**Blok Caddy**: [`deploy/shared-host/Caddyfile.forechek`](../deploy/shared-host/Caddyfile.forechek).
+
+| Aturan | Nilai di Caddy | Padanan nginx |
+|---|---|---|
+| Badan impor Word `^/api/projects/[^/]+/import$` | `max_size 16MiB` | `client_max_body_size 16m` |
+| Badan rute lain | `max_size 3MiB` | `client_max_body_size 3m` |
+| Baca upstream: impor / halaman | `read_timeout 60s` | `proxy_read_timeout 60s` |
+| Baca upstream: `/api/*` | `read_timeout 120s` | `120s` |
+| Chat SSE | `flush_interval -1`, baca dan tulis `360s`, tanpa `encode` | buffering mati, `360s` |
+| HSTS | satu header di blok situs; header upstream dibuang | sama |
+| Batas laju proxy | tidak ada (Caddy inti) | `limit_req` |
+
+Batas laju tetap ditegakkan aplikasi. `TRUST_PROXY=true` dan `TRUST_PROXY_HOPS=1` cocok: Caddy menulis `X-Forwarded-For` berisi IP klien.
+
+**Bootstrap TLS** (situs baru): (1) DNS A `forechek.ailo.ai.id` ke IP server; (2) port 80 dan 443 sampai ke Caddy; (3) tambahkan blok lalu muat ulang. Caddy meminta sertifikat Let's Encrypt sendiri dan memperbaruinya; **tidak perlu certbot**. Periksa: `docker logs --since 3m ailabs-deploy-caddy-1 | grep -i "certificate obtained"`.
+
+**Menerapkan perubahan blok** (jalankan di server; berdampak pada semua situs bila salah, jadi selalu validasi dulu):
+```bash
+cd ~/ailabs-deploy
+cp -p Caddyfile Caddyfile.bak-$(date +%Y%m%d%H%M%S)
+# Ganti blok forechek.ailo.ai.id dengan isi deploy/shared-host/Caddyfile.forechek (sunting salinan, mis. /tmp/Caddyfile.new)
+cat /tmp/Caddyfile.new > Caddyfile      # tulis di tempat: berkas di-bind-mount; mengganti inode (sed -i, mv) tidak terbaca container
+docker exec ailabs-deploy-caddy-1 caddy validate --config /etc/caddy/Caddyfile
+docker exec ailabs-deploy-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+```
+Bila validasi gagal, kembalikan cadangan dengan cara yang sama (`cat cadangan > Caddyfile`).
+
+**Rilis aplikasi**: unggah arsip `git archive` ke server, ekstrak ke `releases/<waktu>`, tautkan `shared/.env.local` ke `apps/web/.env.local`, `npm ci`, `npm run build`, pindahkan symlink `current`, `pm2 startOrReload`, periksa `curl http://172.19.0.1:5021/login`, kembalikan symlink bila tidak 200.
+
+**Status verifikasi:** blok baru di repo **belum divalidasi** (`caddy` tidak tersedia di mesin pengembangan) dan **belum diterapkan**. Server saat ini masih memakai blok lama (`encode` dan `reverse_proxy` saja), sehingga batas ukuran per rute ditegakkan oleh aplikasi.
+
+## 3. Alternatif untuk VPS khusus: nginx + TLS
 
 Server kosong belum punya sertifikat, sehingga `forechek.conf` (blok 443) belum dapat dimuat. Urutan bootstrap:
 
@@ -76,7 +120,7 @@ HSTS dipasang di server blok dan diulang di `location /_next/static/` dan locati
 Certbot hanya menerbitkan sertifikat (`certonly`); **tidak mengubah konfigurasi nginx**. Jalur sertifikat sudah tertulis di `forechek.conf` (`/etc/letsencrypt/live/forechek.ailo.ai.id/`). Setelah pembaruan otomatis, nginx perlu reload (tambahkan `--deploy-hook "systemctl reload nginx"` pada pembaruan pertama atau buat berkas di `/etc/letsencrypt/renewal-hooks/deploy/`).
 
 Konfigurasi memasang: redirect HTTP->HTTPS, HSTS, `client_max_body_size 3m` (semua rute), header `X-Forwarded-*`, rute SSE chat tanpa buffering (`proxy_read_timeout 360s`), dan batas laju nginx sebagai lapisan tambahan.
-Khusus impor Word, `location ~ ^/api/projects/[^/]+/import$` memakai `client_max_body_size 16m` (batas aplikasi `MAX_DOCX_BYTES` = 15 MB), `proxy_read_timeout 60s`, zona batas laju api, dan HSTS yang diulang. **Bila batas di aplikasi diubah, ubah juga nilai ini** (dan `maxArchiveBytes` di `packages/importer/src/zipread.js`, serta pesan di `ImportPanel.jsx`). Rute konfirmasi tetap memakai batas 3m. Pada server bersama yang memakai Caddy (D12-04), Caddy tidak membatasi ukuran badan secara bawaan, sehingga batas ditegakkan aplikasi.
+Khusus impor Word, `location ~ ^/api/projects/[^/]+/import$` memakai `client_max_body_size 16m` (batas aplikasi `MAX_DOCX_BYTES` = 15 MB), `proxy_read_timeout 60s`, zona batas laju api, dan HSTS yang diulang. **Bila batas di aplikasi diubah, ubah juga nilai ini** (dan `maxArchiveBytes` di `packages/importer/src/zipread.js`, serta pesan di `ImportPanel.jsx`). Rute konfirmasi tetap memakai batas 3m. Padanan untuk produksi (Caddy) ada di bagian 3A.
 `TRUST_PROXY=true` + `TRUST_PROXY_HOPS=1` cocok dengan konfigurasi ini (nginx menambahkan IP klien di kanan `X-Forwarded-For`).
 
 ## 4. Deploy pertama

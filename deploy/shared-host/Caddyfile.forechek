@@ -1,4 +1,70 @@
+# Blok Caddy untuk forechek.ailo.ai.id pada SERVER PRODUKSI (Caddy memegang port 80 dan 443, lihat docs/DEPLOY.md bagian 3A).
+# Setara dengan deploy/nginx/forechek.conf untuk: batas ukuran per rute, HSTS, batas waktu baca, dan streaming chat.
+# Yang TIDAK setara: pembatasan laju di proxy (Caddy inti tidak menyediakannya; batas laju aplikasi tetap berlaku).
+# TLS: otomatis (Let's Encrypt) saat blok dimuat; tidak memakai certbot.
+# Selaraskan bila batas diubah: MAX_DOCX_BYTES (15 MB) < max_size rute impor (16MiB).
+# Status: BELUM divalidasi dengan `caddy validate` dan BELUM diterapkan di server untuk perubahan ini.
 forechek.ailo.ai.id {
-    encode gzip zstd
-    reverse_proxy 172.19.0.1:5021
+	# Satu sumber HSTS: header dari aplikasi dibuang di setiap reverse_proxy agar tidak ganda.
+	header Strict-Transport-Security "max-age=15552000; includeSubDomains"
+
+	@impor path_regexp ^/api/projects/[^/]+/import$
+	@chat path_regexp ^/api/projects/[^/]+/chat$
+
+	# `route` menjaga urutan penulisan: rute khusus harus diperiksa sebelum /api/* yang umum.
+	route {
+		# Impor Word: unggahan biner sampai 15 MB
+		handle @impor {
+			request_body {
+				max_size 16MiB
+			}
+			reverse_proxy 172.19.0.1:5021 {
+				header_down -Strict-Transport-Security
+				transport http {
+					read_timeout 60s
+				}
+			}
+		}
+
+		# Chat (SSE): tanpa buffering dan tanpa kompresi; batas baca panjang
+		handle @chat {
+			request_body {
+				max_size 3MiB
+			}
+			reverse_proxy 172.19.0.1:5021 {
+				header_down -Strict-Transport-Security
+				flush_interval -1
+				transport http {
+					read_timeout 360s
+					write_timeout 360s
+				}
+			}
+		}
+
+		handle /api/* {
+			request_body {
+				max_size 3MiB
+			}
+			encode gzip zstd
+			reverse_proxy 172.19.0.1:5021 {
+				header_down -Strict-Transport-Security
+				transport http {
+					read_timeout 120s
+				}
+			}
+		}
+
+		handle {
+			request_body {
+				max_size 3MiB
+			}
+			encode gzip zstd
+			reverse_proxy 172.19.0.1:5021 {
+				header_down -Strict-Transport-Security
+				transport http {
+					read_timeout 60s
+				}
+			}
+		}
+	}
 }

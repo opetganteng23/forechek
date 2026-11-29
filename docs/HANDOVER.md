@@ -6,7 +6,13 @@ Dokumen serah terima. Bukti pengujian (perintah dan keluaran) ada di [docs/qa/QA
 
 ---
 
-## 1. TINGGAL ANDA (urut, bisa disalin)
+## 0. Server produksi memakai Caddy
+
+`https://forechek.ailo.ai.id` berjalan di server bersama dengan **Caddy** (bukan nginx). Sumber: header publik `Via: 1.1 Caddy` (2026-11-29), decision-log D12-04, dan `deploy/shared-host/`. Panduan: [DEPLOY.md](DEPLOY.md) bagian 3A; blok situs: `deploy/shared-host/Caddyfile.forechek`.
+Yang perlu dilakukan sebelum rilis berisi impor Word: terapkan blok Caddy baru (validasi dulu) agar batas ukuran per rute berlaku di proxy. Blok itu belum divalidasi dan belum diterapkan.
+Bagian 1 di bawah (nginx, certbot, `/var/www/forechek`) hanya untuk **VPS khusus** dan tidak dipakai di server produksi saat ini.
+
+## 1. TINGGAL ANDA (urut, bisa disalin; alternatif VPS khusus)
 
 DNS `forechek.ailo.ai.id` sudah ada. Detail tiap langkah: [docs/DEPLOY.md](DEPLOY.md).
 
