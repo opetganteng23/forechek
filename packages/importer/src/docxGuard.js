@@ -27,16 +27,20 @@ function isUtf16Xml(d) {
   return (d[0] === 0x3c && d[1] === 0) || (d[0] === 0 && d[1] === 0x3c)
 }
 
+// Nama entri hanya untuk log server: logFields tidak ikut ke respons API (errorBody hanya mengirim code, message, details).
+const rejectEntry = (code, message, entry) => Object.assign(reject(code, message), { logFields: { entry: entry.name.slice(0, 200) } })
+const badEncoding = (entry) => rejectEntry('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung', entry)
+
 // Diterapkan pada semua entri yang isinya diteruskan ke pengurai (mammoth mengikuti target relasi apa pun ekstensinya).
 function assertNoXmlThreat(entry) {
-  if (isUtf16Xml(entry.data)) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
-  if (DTD_RE.test(entry.data.toString('latin1'))) throw reject('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan')
+  if (isUtf16Xml(entry.data)) throw badEncoding(entry)
+  if (DTD_RE.test(entry.data.toString('latin1'))) throw rejectEntry('XML_DTD', 'Berkas memuat deklarasi XML yang tidak diizinkan', entry)
 }
 
 function decodeXml(entry) {
   assertNoXmlThreat(entry)
   const text = entry.data.toString('utf8')
-  if (text.includes('\u0000')) throw reject('XML_ENCODING', 'Berkas memuat XML dengan pengodean yang tidak didukung')
+  if (text.includes('\u0000')) throw badEncoding(entry)
   return text
 }
 

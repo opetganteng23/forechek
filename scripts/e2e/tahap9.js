@@ -105,6 +105,12 @@ const upload = (C, pid, buf, name = 'naskah.docx', headers = {}) =>
   const parsed = []
   for (const name of ['word/footnotes.xml', 'customXml/item1.xml', 'word/data.bin']) parsed.push([name, await upload(U5.C, p5x, withEntry(name), 'x.docx')])
   check('DOCTYPE pada bagian yang diurai: 400 XML_DTD', parsed.every(([, r]) => r.status === 400 && r.body?.error?.details?.code === 'XML_DTD'), parsed.map(([n, r]) => `${n}:${r.status}:${r.body?.error?.details?.code}`))
+  // nama entri arsip hanya untuk log server, tidak boleh muncul di respons API
+  const marked = 'customXml/ENTRI-PENANDA-7f3a.xml'
+  const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(xxe, 'utf16le')])
+  const leak = []
+  for (const data of [xxe, utf16]) leak.push(await upload(U5.C, p5x, makeDocx(para('Teks.'), { extra: [{ name: marked, data }] }), 'x.docx'))
+  check('respons penolakan XML_DTD dan XML_ENCODING tidak memuat nama entri arsip', leak.map((r) => r.body?.error?.details?.code).join() === 'XML_DTD,XML_ENCODING' && leak.every((r) => r.status === 400 && !/ENTRI-PENANDA|customXml/.test(JSON.stringify(r.body))), leak.map((r) => r.body))
   check('server tetap sehat setelah penolakan', (await upload(U2.C, p2, goodDoc())).status === 201)
   const limited = []
   for (let i = 0; i < 4; i++) limited.push((await upload(U2.C, p2, goodDoc())).status)

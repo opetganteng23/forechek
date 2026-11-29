@@ -32,7 +32,7 @@ function importDocx(buffer, { filename = '', timeoutMs = TIMEOUT_MS, limits, mem
     timer = setTimeout(() => finish(reject, new AppError('VALIDATION_ERROR', 'Dokumen terlalu rumit untuk diproses dalam batas waktu', { details: { code: 'PARSE_TIMEOUT' } })), timeoutMs)
     worker.once('message', (m) => {
       if (m.ok) finish(resolve, m.out)
-      else finish(reject, new AppError(m.error.code || 'VALIDATION_ERROR', m.error.message || 'Dokumen tidak dapat dibaca', { details: m.error.details }))
+      else finish(reject, Object.assign(new AppError(m.error.code || 'VALIDATION_ERROR', m.error.message || 'Dokumen tidak dapat dibaca', { details: m.error.details }), { logFields: m.error.logFields }))
     })
     worker.once('error', (err) => finish(reject, new AppError('VALIDATION_ERROR', 'Dokumen terlalu besar atau rusak untuk diproses', { details: { code: err && err.code === 'ERR_WORKER_OUT_OF_MEMORY' ? 'PARSE_MEMORY' : 'PARSE_FAILED' } })))
     worker.once('exit', (code) => { if (!done) finish(reject, new AppError('VALIDATION_ERROR', 'Pemrosesan dokumen berhenti tak terduga', { details: { code: 'PARSE_FAILED', exit: code } })) })

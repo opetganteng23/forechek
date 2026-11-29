@@ -4,6 +4,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
+const { errorBody } = require('@publication-prepare/core')
 const { convertDocx, guardDocx, importDocx } = require('../index')
 const { makeDocx, para } = require('./fixtures')
 const { readZip } = require('../src/zipread')
@@ -80,6 +81,19 @@ test('penolakan berlaku lewat jalur worker dengan kode yang sama dan pesan yang 
   assert.equal(e.details.code, 'XML_DTD')
   assert.match(e.message, /deklarasi XML yang tidak diizinkan/)
   assert.equal(await codeOf(() => importDocx(docWith('word/x.vml', utf16le(DOCTYPE)), { filename: 'a.docx' })), 'XML_ENCODING')
+})
+
+test('nama entri terbawa untuk log server (juga lewat worker) tetapi tidak masuk respons API', async () => {
+  const name = 'customXml/ENTRI-PENANDA-7f3a.xml'
+  for (const [code, data] of [['XML_DTD', DOCTYPE], ['XML_ENCODING', utf16le(DOCTYPE)], ['XML_ENCODING', Buffer.from('<?xml version="1.0"?><r>\u0000</r>')]]) {
+    const e = await importDocx(docWith(name, data), { filename: 'a.docx' }).catch((x) => x)
+    assert.equal(e.details.code, code)
+    assert.deepEqual(e.logFields, { entry: name })
+    const response = JSON.stringify(errorBody(e, 'rid'))
+    assert.ok(response.includes(code) && !response.includes('ENTRI-PENANDA'), response)
+  }
+  const long = await importDocx(docWith(`word/${'a'.repeat(250)}.xml`, DOCTYPE), { filename: 'a.docx' }).catch((x) => x)
+  assert.equal(long.logFields.entry.length, 200)
 })
 
 test('tidak ada salah tolak: media biner acak, teks naskah yang menyebut DOCTYPE, dan BOM UTF-8 tanpa DTD diterima', async () => {

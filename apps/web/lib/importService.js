@@ -37,12 +37,16 @@ const view = (s, project) => ({
   currentVersionCount: project.versionCount
 })
 
-export async function createPreview(userId, projectId, bytes, fileName) {
+export async function createPreview(userId, projectId, bytes, fileName, reqLog = log) {
   await dbConnect()
   const project = await owned(userId, projectId)
   if (!fileName) throw new AppError('VALIDATION_ERROR', 'Nama berkas wajib dikirim', { details: { code: 'TYPE_REJECTED' } })
   if (!bytes.length) throw new AppError('VALIDATION_ERROR', 'Berkas kosong', { details: { code: 'EMPTY' } })
-  const out = await importDocx(bytes, { filename: fileName })
+  const out = await importDocx(bytes, { filename: fileName }).catch((err) => {
+    // nama entri arsip hanya untuk log server (diagnosis penolakan), tidak pernah untuk pengguna
+    if (err.logFields) reqLog.warn('docx_import_rejected', { projectId: String(projectId), code: err.details?.code, ...err.logFields })
+    throw err
+  })
   await ImportSession.deleteMany({ userId, projectId }) // satu pratinjau aktif per paper
   const s = await ImportSession.create({ userId, projectId, fileName, markdown: out.markdown, summary: out.summary, expiresAt: new Date(Date.now() + SESSION_MS) })
   log.info('docx_import_preview', { projectId: String(projectId), bytes: bytes.length, words: out.summary.words })
