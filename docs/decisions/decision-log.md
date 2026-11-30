@@ -381,3 +381,23 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 ### D16-12 - Disk dan email: tidak ada perubahan
 - Tidak ada image atau volume Docker bernama Forechek (aplikasi berjalan dengan pm2); tidak ada image yang diusulkan untuk dihapus. `mongo:7`, `caddy:2`, dan `python:3.12-slim` bukan milik Forechek.
 - SMTP terkonfigurasi dan login berhasil; `REQUIRE_EMAIL_VERIFICATION` tetap `false` sampai pengiriman ke kotak masuk dan tautan verifikasi diuji pemilik.
+
+### D17-01 - Perluasan lingkup ke Tahap 10 sampai 14 disetujui pemilik produk (2026-11-30)
+- Pemilik produk memerintahkan Tahap 10, 11, 12, 13, dan 14 dikerjakan berurutan dengan gerbang penuh per tahap, tanpa deploy dan tanpa push. Menggantikan catatan "di luar lingkup" di STATUS dan "menunggu permintaan pengguna nyata" untuk Tahap 14.
+- Tetap di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI, pengambilan pedoman lewat URL.
+
+### D17-02 - Aturan target dari berkas pengguna (Tahap 10)
+- Jenis aturan adalah himpunan tertutup dengan skema ketat. Aturan dari AI diterima hanya bila kutipannya ada persis di teks sumber dan setiap angka atau nama yang dinyatakan aturan ada di dalam kutipan itu. Teks bebas buatan model tidak pernah disimpan: isi aturan informatif adalah kutipannya.
+- Aturan baru selalu "belum dikonfirmasi". Label "Siap" tidak pernah diberikan untuk target dari berkas pengguna karena Forechek tidak memverifikasi aturannya.
+- Pemilihan target berada di tab baru "Target"; pemilih venue di tab Kesiapan tidak diubah.
+
+### D17-03 - Pemandu penulisan (Tahap 11)
+- Pertanyaan berasal dari bank pertanyaan tetap, bukan buatan model. Draf hanya dari jawaban pengguna; kalimat berisi angka atau sitasi yang tidak ada di jawaban dibuang dan dilaporkan. Persetujuan memakai alur usulan edit yang sudah ada (perbandingan, terima, CAS).
+
+### D17-04 - Gambar (Tahap 12)
+- Hanya PNG dan JPEG. SVG, GIF, dan format lain ditolak (permukaan serangan paling kecil). Metadata (EXIF, teks) dibuang saat unggah agar identitas penulis tidak ikut. Disimpan di MongoDB dengan batas ukuran, jumlah, dan piksel.
+
+### D17-05 - Diagram dan grafik (Tahap 13 dan 14)
+- Mermaid dirender di peramban pengguna dengan mode ketat; server hanya menyimpan sumber teks yang disaring dan hasil PNG lewat jalur unggah gambar biasa. Server tidak pernah menjalankan Mermaid.
+- draw.io diperlakukan sebagai XML tak tepercaya: aturan DTD dan entitas sama dengan DOCX; isi terkompresi ditolak.
+- Grafik dari CSV digambar deterministik dari angka di berkas, tanpa AI.

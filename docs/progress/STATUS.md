@@ -39,8 +39,11 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 | Tahap | Isi | Status |
 |---|---|---|
 | 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | LULUS pada commit ad22a6e lewat `bash scripts/qa/gate.sh` (25 tahap: unit 494, e2e 438, UI 173, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap9.md). Di-deploy ke produksi 2026-11-30 (di-merge ke main pada ce13e03; rilis 20261130-123409 dibangun dari main). O-17 dan O-20 ditutup; O-18, O-19, O-21 terbuka |
-| 10 | Target dari pedoman teks dan template LaTeX | BELUM (gerbang Tahap 9 sudah hijau) |
-| 11 sampai 14 | Pemandu penulisan, gambar, Mermaid/template, ekspor Word/draw.io/CSV | BELUM, di luar lingkup saat ini |
+| 10 | Target dari pedoman teks dan template LaTeX | DIKERJAKAN (cabang feature/tahap-10-14, D17-01) |
+| 11 | Pemandu penulisan per bagian | MENUNGGU gerbang Tahap 10 |
+| 12 | Gambar | MENUNGGU gerbang Tahap 11 |
+| 13 | Diagram Mermaid dan isi template LaTeX | MENUNGGU gerbang Tahap 12 |
+| 14 | Ekspor Word, draw.io, grafik dari CSV | MENUNGGU gerbang Tahap 13 |
 
 ## Keputusan sementara (provisional) yang perlu disetujui pemilik produk
 Lihat [decision-log](../decisions/decision-log.md) dan HANDOVER bagian 2: D3-02, D3-03, D3-06, D3-08, D4-02, D5-01..05, harga/kuota (D0-07), retensi (D0-08). Rumus kesiapan `formula-provisional-0.1`, ambang literatur, kuota, dan batas agen semuanya PROVISIONAL.

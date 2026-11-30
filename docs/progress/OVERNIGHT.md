@@ -1,0 +1,24 @@
+# Tugas semalaman: Tahap 10 sampai 14
+
+Cabang: `feature/tahap-10-14` (dari `feature/tahap-9-10` pada `90c1547`). Tanpa deploy, tanpa push, server produksi tidak disentuh.
+
+**Catatan untuk pagi hari:** pada 17.28 laptop berjalan dengan baterai (85%, tidak mengisi). Penjaga anti-tidur (`scripts/qa/keep-awake.ps1`) tidak mencegah baterai habis atau siaga karena layar ditutup.
+
+## Rencana per tahap (ringkas)
+
+| Tahap | Lingkup | Berkas utama | Tes | Risiko |
+|---|---|---|---|---|
+| 10 | Pedoman teks dan template LaTeX menjadi aturan; konfirmasi per aturan; dipakai kesenjangan, kesiapan, daftar periksa | paket baru `packages/targets`, model `TargetSource` dan `TargetRuleSet`, rute `projects/[id]/target`, tab Target | unit (penyedia tiruan, red-team, arsip berbahaya), e2e `tahap10.js`, UI `tahap10-ui.js` | keluaran AI mengarang aturan (ditahan: kutipan dan angka wajib ada di sumber); injeksi prompt |
+| 11 | Pemandu penulisan: bank pertanyaan per bagian, draf dari jawaban pengguna, persetujuan lewat alur usulan edit | `packages/coach`, model `CoachDraft`, rute `coach`, tab Pandu | unit (angka dan sitasi karangan ditolak), e2e, UI | model menambah fakta; kuota |
+| 12 | Gambar PNG dan JPEG: validasi struktur, buang metadata, alt text, caption, label, pemeriksaan, ikut ekspor | `packages/figures`, model `Figure`, rute `figures`, tab Gambar | unit (berkas rusak, bom piksel, polyglot), e2e, UI | berkas gambar jahat; ukuran |
+| 13 | Diagram Mermaid (dirender di peramban, mode ketat) disimpan sebagai gambar; naskah diisikan ke template LaTeX pengguna | model `Diagram`, rute `diagrams`, ekspor template | unit, e2e, UI | pustaka Mermaid besar; XSS pada SVG |
+| 14 | Ekspor Word, impor dan ekspor draw.io, grafik dari CSV | `packages/export` (docx), `packages/figures` (drawio, csv) | unit (XXE, injeksi rumus CSV), e2e, UI | XML tak tepercaya |
+
+Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
+
+## Log langkah
+
+| Waktu | Tahap | Langkah | Hasil |
+|---|---|---|---|
+| 11-30 17:28 | 0 | Cabang baru dibuat, penjaga anti-tidur berjalan (PID 18588, batas 12 jam) | selesai |
+| 11-30 17:40 | 0 | Baca addendum dan kode, tulis rencana, D17, STATUS | selesai |
