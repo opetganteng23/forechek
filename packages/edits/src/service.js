@@ -73,7 +73,7 @@ function createEditService({ current, store, versions, refs, log = async () => {
     if (before.length > MAX_SECTION_CHARS) throw new AppError('VALIDATION_ERROR', 'Bagian terlalu panjang untuk diusulkan sekaligus', { details: { code: 'SECTION_TOO_LONG' } })
     // Pertahankan pemisah akhir bagian agar heading berikutnya tidak menempel.
     const lead = /^\s*/.exec(before)[0]
-    const tail = /\s*$/.exec(before)[0]
+    const tail = /(?<!\s)\s*$/.exec(before)[0]
     const after = lead + newText.trim() + tail
     if (after === before) throw new AppError('VALIDATION_ERROR', 'Usulan tidak mengubah teks', { details: { code: 'NO_CHANGE' } })
     // Struktur naskah tidak boleh berubah diam-diam: setelah penggantian, daftar heading harus sama persis

@@ -93,16 +93,16 @@ function expandNumbers(s0) {
 function parseNames(text) {
   let s = text.replace(/[*_~]/g, ' ').trim()
   for (let i = 0; i < 3 && LEADIN.test(s + ' '); i++) s = (s + ' ').replace(LEADIN, '').trim()
-  s = s.replace(/^[\s,;:&-]+|[\s,;:&-]+$/g, '')
+  s = s.replace(/^[\s,;:&-]+/, '').replace(/(?<![\s,;:&-])[\s,;:&-]+$/, '')
   if (!s) return null
   const etAl = /(?:^|[\s,])(?:et\.?\s{0,2}al\.?|dkk\.?|and others|dan lainnya)\s{0,3}$/i.test(s)
-  s = s.replace(/(?:^|[\s,])(?:et\.?\s{0,2}al\.?|dkk\.?|and others|dan lainnya)\s{0,3}$/i, '').replace(/[\s,]+$/, '')
+  s = s.replace(/(?:^|[\s,])(?:et\.?\s{0,2}al\.?|dkk\.?|and others|dan lainnya)\s{0,3}$/i, '').replace(/(?<![\s,])[\s,]+$/, '')
   if (!s || s.length > 200) return null
   const families = []
   for (const chunk of s.split(/\s{0,3}(?:,|&|\band\b|\bdan\b)\s{0,3}/i)) {
     const toks = chunk.split(/\s+/).filter(Boolean).filter((t) => !INITIAL_RE.test(t) && !TITLE_WORDS.test(t))
     if (!toks.length) continue
-    const fam = toks[toks.length - 1].replace(/[.'’]+$/, '')
+    const fam = toks[toks.length - 1].replace(/(?<![.'’])[.'’]+$/, '')
     const joined = toks.length >= 2 && new RegExp(`^${PARTICLES}$`, 'i').test(toks[toks.length - 2]) ? toks[toks.length - 1] : fam
     if (!NAME_RE.test(joined) && !(toks.length === 1 && /^[\p{L}'’-]{3,}$/u.test(joined))) return null
     families.push(joined)
@@ -171,7 +171,7 @@ function lookbackNames(t, idx) {
     const open = Math.max(tok.lastIndexOf('{'), tok.lastIndexOf('('), tok.lastIndexOf('['))
     if (open >= 0 && open < tok.length - 1) {
       const suffix = tok.slice(open + 1)
-      if (NAME_RE.test(suffix.replace(/[.,';]+$/, ''))) {
+      if (NAME_RE.test(suffix.replace(/(?<![.,';])[.,';]+$/, ''))) {
         toks[k - 1] = suffix
         k--
         taken++
@@ -179,8 +179,8 @@ function lookbackNames(t, idx) {
       }
       break
     }
-    const bare = tok.replace(/[,;]+$/, '')
-    if (NAME_RE.test(bare.replace(/[.']+$/, '')) || INITIAL_RE.test(bare) || /^(?:et|al\.?|and|dan|&|dkk\.?|others)$/i.test(bare) || TITLE_WORDS.test(bare) || /^[\p{L}'’-]{2,}[,]$/u.test(tok)) { k--; taken++; continue }
+    const bare = tok.replace(/(?<![,;])[,;]+$/, '')
+    if (NAME_RE.test(bare.replace(/(?<![.'])[.']+$/, '')) || INITIAL_RE.test(bare) || /^(?:et|al\.?|and|dan|&|dkk\.?|others)$/i.test(bare) || TITLE_WORDS.test(bare) || /^[\p{L}'’-]{2,}[,]$/u.test(tok)) { k--; taken++; continue }
     break
   }
   const text = toks.slice(k).join('').trim()
@@ -222,13 +222,13 @@ function extractCitations(text, { normalize = false } = {}) {
   }
   PANDOC_RE.lastIndex = 0
   while ((m = PANDOC_RE.exec(s))) {
-    const keys = [...m[0].matchAll(PANDOC_KEY)].map((x) => x[1].replace(/[.:]+$/, ''))
+    const keys = [...m[0].matchAll(PANDOC_KEY)].map((x) => x[1].replace(/(?<![.:])[.:]+$/, ''))
     if (!keys.length) continue
     const rest = m[0].slice(1, -1).replace(PANDOC_KEY, ' ')
     add({ kind: 'pandoc', start: m.index, keys, noteAuthorYear: parseAuthorYearList(rest) || [] }, m[0].length)
   }
   BARE_AT_RE.lastIndex = 0
-  while ((m = BARE_AT_RE.exec(s))) add({ kind: 'pandoc', start: m.index, keys: [m[1].replace(/[.:]+$/, '')], narrative: true }, m[0].length)
+  while ((m = BARE_AT_RE.exec(s))) add({ kind: 'pandoc', start: m.index, keys: [m[1].replace(/(?<![.:])[.:]+$/, '')], narrative: true }, m[0].length)
   NUMERIC_RE.lastIndex = 0
   while ((m = NUMERIC_RE.exec(s))) add({ kind: 'numeric', start: m.index, numbers: expandNumbers(m[1]) }, m[0].length)
   SUPER_RE.lastIndex = 0

@@ -16,7 +16,7 @@ function splitEntries(text) {
   let cur = ''
   const flush = () => { if (clean(cur).length > 15) entries.push(clean(cur).slice(0, MAX_ENTRY_CHARS)); cur = '' }
   for (const raw of lines) {
-    const line = raw.replace(/\s+$/, '')
+    const line = raw.replace(/(?<!\s)\s+$/, '')
     if (!line.trim()) { flush(); continue }
     if (/^#{1,6}\s/.test(line)) { flush(); continue }
     if (cur && (STARTS_ENTRY.test(line) || /[.\]]\s*$/.test(cur) && /^\s*[A-Z\[]/.test(line))) flush()
@@ -33,7 +33,7 @@ function parseEntry(raw) {
   const number = nm ? Number(nm[1] || nm[2]) : null
   if (nm) s = s.slice(nm[0].length)
   const doiM = DOI_RE.exec(s)
-  const doi = doiM ? doiM[0].replace(/[.,;:)\]]+$/, '') : null
+  const doi = doiM ? doiM[0].replace(/(?<![.,;:)\]])[.,;:)\]]+$/, '') : null
   const noDoi = s.replace(/https?:\/\/\S+/g, ' ').replace(DOI_RE, ' ').replace(/\bdoi:\s*/i, ' ')
   const yp = /\(((?:19|20)\d{2})[a-z]?\)/.exec(noDoi)
   const years = [...noDoi.matchAll(/\b((?:19|20)\d{2})\b/g)]
@@ -42,15 +42,15 @@ function parseEntry(raw) {
   let title = ''
   const quoted = /["“]([^"”]{8,300})["”]/.exec(noDoi)
   if (quoted) {
-    title = clean(quoted[1]).replace(/[.,]+$/, '')
-    authors = clean(noDoi.slice(0, quoted.index)).replace(/[,.]+$/, '')
+    title = clean(quoted[1]).replace(/(?<![.,])[.,]+$/, '')
+    authors = clean(noDoi.slice(0, quoted.index)).replace(/(?<![,.])[,.]+$/, '')
   } else if (yp) {
-    authors = clean(noDoi.slice(0, yp.index)).replace(/[,.]+$/, '')
+    authors = clean(noDoi.slice(0, yp.index)).replace(/(?<![,.])[,.]+$/, '')
     const rest = clean(noDoi.slice(yp.index + yp[0].length)).replace(/^[.,:\s]+/, '')
     title = rest.split(/\.\s+(?=[A-Z])|\.$/)[0].trim()
   } else {
     const parts = noDoi.split(/\.\s+(?=[A-ZÀ-ɏ"“])/).map(clean).filter(Boolean)
-    if (parts.length >= 2) { authors = parts[0].replace(/[,.]+$/, ''); title = parts[1].replace(/[.,]+$/, '') }
+    if (parts.length >= 2) { authors = parts[0].replace(/(?<![,.])[,.]+$/, ''); title = parts[1].replace(/(?<![.,])[.,]+$/, '') }
     else title = parts[0] || ''
   }
   return { number, raw: clean(raw).slice(0, MAX_ENTRY_CHARS), doi, title: title.slice(0, 300), authors: authors.slice(0, 300), year, complete: Boolean((doi || title.length >= 10) && year) }
