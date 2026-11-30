@@ -58,7 +58,7 @@ function normalizeHeading(raw) {
   t = t.replace(/^(?:[IVXLC]+|\d+(?:\.\d+)*)[.)]?\s+/, '')
   // Skripsi/tesis Indonesia: "BAB I PENDAHULUAN", "Bab 2 - Metode", "BAB III: METODOLOGI" (QA-19). "Babak" tidak terpengaruh (wajib spasi + nomor).
   t = t.replace(/^bab\s+(?:[ivxlc]+|\d+)\b\s*[:.)—–-]*\s*/i, '')
-  return t.toLowerCase().replace(/[:.—-]+$/, '').trim()
+  return t.toLowerCase().replace(/(?<![:.—-])[:.—-]+$/, '').trim()
 }
 
 // Saringan gabungan: sebagian besar judul tidak cocok dengan aturan mana pun, cukup diuji sekali (semua pola berjangkar ^).
@@ -144,7 +144,7 @@ function plainText(latexOrMd) {
 function splitKeywords(text) {
   const parts = plainText(text.replace(/\\(?:sep|and)\b/g, ',')) // \sep (IEEE) dan \and (Springer) memisahkan kata kunci
     .split(/[,;·•]|\s{2,}/)
-    .map((k) => k.trim().replace(/^[-–—:\s]+|[.\s]+$/g, ''))
+    .map((k) => k.trim().replace(/^[-–—:\s]+/, '').replace(/(?<![.\s])[.\s]+$/, ''))
     .filter(Boolean)
   return [...new Set(parts)].slice(0, 30)
 }

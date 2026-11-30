@@ -14,7 +14,7 @@ function normalizeDoi(input) {
   } catch {
     /* biarkan apa adanya */
   }
-  s = s.replace(/[\s.,;:)\]}>"']+$/, '')
+  s = s.replace(/(?<![\s.,;:)\]}>"'])[\s.,;:)\]}>"']+$/, '')
   return DOI_RE.test(s) ? s : null
 }
 
