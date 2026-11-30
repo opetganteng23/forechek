@@ -39,13 +39,13 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 | Tahap | Isi | Status |
 |---|---|---|
 | 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | LULUS pada commit ad22a6e lewat `bash scripts/qa/gate.sh` (25 tahap: unit 494, e2e 438, UI 173, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap9.md). Di-deploy ke produksi 2026-11-30 (di-merge ke main pada ce13e03; rilis 20261130-123409 dibangun dari main). O-17 dan O-20 ditutup; O-18, O-19, O-21 terbuka |
-| 10 | Target dari pedoman teks dan template LaTeX | LULUS pada b884f04 (27 tahap: unit 524, e2e 480, UI 194, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap10.md). Ekstraksi AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
-| 11 | Pemandu penulisan per bagian | LULUS pada 2474440 (29 tahap: unit 534, e2e 507, UI 213, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap11.md). AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
-| 12 | Gambar | LULUS pada 56038e4 (31 tahap: unit 543, e2e 531, UI 226, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap12.md). Belum di-deploy |
-| 13 | Diagram Mermaid dan isi template LaTeX | LULUS pada 2132a11 (33 tahap: unit 548, e2e 545, UI 244, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap13.md). Lisensi D17-07 menunggu persetujuan. Belum di-deploy |
-| 14 | Ekspor Word, draw.io, grafik dari CSV | LULUS pada a07cf6a (35 tahap: unit 562, e2e 562, UI 265, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap14.md). Word asli TIDAK DIVERIFIKASI. Belum di-deploy |
+| 10 | Target dari pedoman teks dan template LaTeX | LULUS pada b884f04 (27 tahap: unit 524, e2e 480, UI 194, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap10.md). Ekstraksi AI nyata TIDAK DIVERIFIKASI. Di-deploy 2026-12-01 (rilis 20261201-055719) |
+| 11 | Pemandu penulisan per bagian | LULUS pada 2474440 (29 tahap: unit 534, e2e 507, UI 213, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap11.md). AI nyata TIDAK DIVERIFIKASI. Di-deploy 2026-12-01 (rilis 20261201-055719) |
+| 12 | Gambar | LULUS pada 56038e4 (31 tahap: unit 543, e2e 531, UI 226, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap12.md). Di-deploy 2026-12-01 (rilis 20261201-055719) |
+| 13 | Diagram Mermaid dan isi template LaTeX | LULUS pada 2132a11 (33 tahap: unit 548, e2e 545, UI 244, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap13.md). Lisensi D17-07 menunggu persetujuan. Di-deploy 2026-12-01 (rilis 20261201-055719) |
+| 14 | Ekspor Word, draw.io, grafik dari CSV | LULUS pada a07cf6a (35 tahap: unit 562, e2e 562, UI 265, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap14.md). Word asli TIDAK DIVERIFIKASI. Di-deploy 2026-12-01 (rilis 20261201-055719) |
 
-**PERHATIAN (2026-11-30):** O-38 (P0, pola teks yang dapat membekukan server) sudah diperbaiki di repo tetapi **masih terbuka di produksi**. Terapkan cabang `hotfix/redos-teks`.
+**Rilis 2026-12-01** (atas izin pemilik): O-38 (P0) **DITUTUP di produksi** lewat rilis 20261201-055353, diperiksa di server (judul berspasi 25.000 karakter diproses 1 ms). Tahap 10 sampai 14 dirilis pada 20261201-055719 dari `main` 81d42ab (kode identik dengan bcf74cc yang lulus gerbang 35/35). D17-07 (lisensi Mermaid) dan D17-10 (penanda draw.io) ikut dirilis. Caddyfile server tidak diubah. Alur yang memerlukan login dan fitur AI baru di produksi TIDAK DIVERIFIKASI.
 
 Temuan terbuka Tahap 10 sampai 14: O-22 sampai O-43, ringkasannya di docs/qa/QA-QC-Report-Tahap10-14.md.
 

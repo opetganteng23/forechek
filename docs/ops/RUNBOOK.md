@@ -43,4 +43,5 @@ Pengguna dapat menghapus akun sendiri (`DELETE /api/account`). Untuk permintaan 
 |---|---|---|---|
 | Restore dari backup | 2026-11-30 | LULUS sebagian | `restore-test.sh` di server produksi: 19 koleksi, 1 dokumen sumber = 1 dokumen pulihan, 0 tidak cocok, pulih 2 detik, arsip 2.398 byte. Langkah 3 (menjalankan aplikasi terhadap hasil pulih) tidak dilakukan; volume data hampir kosong sehingga waktu pulih belum bermakna |
 | Rollback tag N-1 | - | BELUM DIUJI | - |
+| Rilis manual server bersama | 2026-12-01 | LULUS | Rilis 20261201-055353 (perbaikan O-38) lalu 20261201-055719 (Tahap 10 sampai 14). Cadangan dibuat sebelum tiap rilis. Rilis kedua: koneksi SSH terputus sesudah build selesai, aktivasi dilanjutkan terpisah; produksi tetap melayani rilis lama selama jeda. Sesudahnya health 200, rute baru 401 tanpa sesi, 2 rilis disimpan, disk 93% (sisa 4,6 GB) |
 | Alert health/5xx | - | BELUM DIUJI | - |
