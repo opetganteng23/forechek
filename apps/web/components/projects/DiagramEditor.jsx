@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { diagramProblem, MAX_DIAGRAM_CHARS } from '@publication-prepare/figures/src/diagram'
 import { inputClass } from '../auth/ui'
 
-const SAMPLE = 'flowchart TD\n  A[Kumpulkan data] --> B[Bersihkan data]\n  B --> C[Latih model]\n  C --> D[Evaluasi]'
+// contoh memakai garis tanpa mata panah: teks yang tampil tidak boleh memuat tanda panah
+const SAMPLE = 'flowchart TD\n  A[Kumpulkan data] --- B[Bersihkan data]\n  B --- C[Latih model]\n  C --- D[Evaluasi]'
 const MAX_SIDE = 4000
 
 // Diagram Mermaid dirender DI PERAMBAN dengan mode ketat, lalu diubah menjadi PNG. SVG tidak pernah disisipkan ke halaman.
