@@ -22,6 +22,7 @@ test('kalimat yang hanya memakai isi jawaban dipertahankan, termasuk sitasi terv
 test('angka, kata bilangan, istilah, sitasi, dan klaim karangan dibuang dengan alasannya', () => {
   const cases = [
     ['NUMBER', 'Kami mengumpulkan 500 citra daun.'], ['NUMBER', 'Akurasi pada data uji 0,95.'], ['NUMBER', 'Data berasal dari tiga kebun.'], ['NUMBER', 'Accuracy rose to ninety percent.'],
+    ['NUMBER', 'Data mencapai seratus citra.'], ['NUMBER', 'Data mencapai seribu citra.'], ['NUMBER', 'We used thirteen images.'], ['NUMBER', 'We used a dozen images.'],
     ['TERM', 'Model ResNet dilatih pada citra.'], ['TERM', 'Citra diambil dari Bogor.'], ['TERM', 'Model SVM dilatih pada citra.'],
     ['CITATION', 'Tujuan kami mengenali penyakit daun [@budi2021padi].'], ['CITATION', 'Penelitian terdahulu menunjukkan hal serupa (Budi, 2021).'], ['CITATION', 'Hal ini dijelaskan [3].'],
     ['CLAIM', 'Model kami mengungguli metode lain.'], ['CLAIM', 'Hasil ini signifikan.'], ['CLAIM', 'The method significantly improves detection.']
