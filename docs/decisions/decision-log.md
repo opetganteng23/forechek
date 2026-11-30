@@ -405,3 +405,11 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 ### D17-06 - Perbaikan kinerja parser naskah (gerbang Tahap 10, putaran perbaikan 1)
 - Gerbang pertama Tahap 10 gagal pada tes lama "200.000 heading selesai < 1 dtk" (1,37 detik). Tes yang sama gagal tanpa perubahan Tahap 10 (1,41 detik): mesin berjalan dengan baterai dan lambat.
 - Tes tidak diubah. Parser dipercepat: saringan gabungan sebelum 12 pola judul, klasifikasi dihitung sekali per judul, jalur cepat untuk judul tanpa markup dan bagian kosong. Hasil 1,45 detik menjadi sekitar 0,55 detik; keluaran sama persis dengan versi lama pada 90.036 perbandingan (30.012 masukan acak dan dokumen repo, tiga petunjuk format).
+
+### D17-07 - Mermaid 11.17.2 dipin, bukan 12.x (Tahap 13). PERLU DITINJAU pemilik
+- Mermaid 12.4.0 membawa `elkjs` berlisensi EPL-2.0 atau GPL, di luar aturan lisensi. Dipakai `mermaid@11.17.2` (MIT), versi persis, hanya dimuat di peramban saat diagram dibuat.
+- Pohon dependensinya: MIT, BSD, Apache, serta ISC (paket d3), satu Unlicense (`robust-predicates`), `dompurify` (MPL-2.0 atau Apache-2.0, dipakai di bawah Apache-2.0), dan `khroma` (berkas lisensi MIT tanpa bidang di package.json). ISC dan Unlicense bersifat permisif dan sudah ada di dependensi proyek sebelumnya, tetapi tidak tercantum dalam daftar "MIT/BSD/Apache": pemilik perlu menyetujui.
+- `npm audit`: bertambah 2 temuan rendah (katex lewat mermaid; perbaikan hanya di mermaid 12). Mitigasi: rumus (`$$`) ditolak penyaring sumber. Total menjadi 13 (2 rendah, 6 sedang, 4 tinggi, 1 kritis); `--omit=dev` 4 (2 rendah, 1 tinggi, 1 kritis).
+
+### D17-08 - Mengisi template LaTeX (Tahap 13)
+- Preambul dan bagian depan template pengguna dipertahankan; abstrak, bagian, dan daftar pustaka CONTOH pada template selalu diganti (daftar pustaka contoh tidak pernah ikut, agar referensi karangan tidak terbawa). Daftar pustaka diarahkan ke `references.bib` terverifikasi. Hasil tidak dikompilasi.

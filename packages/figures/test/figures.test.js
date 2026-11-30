@@ -93,6 +93,12 @@ test('pemeriksaan dan potongan kode: alt, caption, resolusi, rujukan hilang, LaT
   assert.equal(f.snippet(FIG({ altText: 'a [b]\nc' }), 'markdown'), '![a  b  c](figures/fig-alur.png)')
 })
 
+test('sumber diagram: jenis dikenal diterima, titik dua berspasi boleh, bentuk berbahaya ditolak', () => {
+  for (const ok of ['flowchart TD\n A[Data: latih] --> B', 'graph LR\n A-->B', 'sequenceDiagram\n A->>B: halo', 'classDiagram\n class A\n <<interface>> A\n A <|-- B', '%% komentar\nerDiagram\n A ||--o{ B : punya', 'flowchart TD\n A<-->B']) assert.equal(f.diagramProblem(ok), null, ok)
+  for (const bad of ['', 'x', 'flowchart TD\n click A "x"', 'flowchart TD\n %% {init}\n%%{init: {}}%%', '---\nconfig: x\n---\nflowchart TD', 'flowchart TD\n A[<script>]', 'flowchart TD\n A[</b>]', 'flowchart TD\n A[https://x.example]', 'flowchart TD\n A[data:image/png;base64,x]', 'flowchart TD\n A[JavaScript:alert]', 'flowchart TD\n style A fill:url(x)', 'flowchart TD\n A@{ shape: x }', 'flowchart TD\n A[$$x$$]', 'flowchart TD\n linkStyle 0 href', `flowchart TD\n${'a\n'.repeat(201)}`]) assert.ok(f.diagramProblem(bad), bad.slice(0, 40))
+  assert.ok(f.diagramProblem(5))
+})
+
 function setup() {
   const db = []
   let seq = 0

@@ -15,6 +15,7 @@ const FigureSchema = new mongoose.Schema(
     height: { type: Number, required: true },
     bytes: { type: Number, required: true },
     warnings: { type: [String], default: [] },
+    diagramSource: { type: String, default: '', maxlength: 5000 }, // sumber Mermaid bila gambar dibuat dari diagram
     data: { type: Buffer, required: true }
   },
   { timestamps: true }

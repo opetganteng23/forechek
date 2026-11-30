@@ -3,12 +3,13 @@ const crypto = require('node:crypto')
 const { buildBibtex, validateBibtex } = require('./bibtex')
 const { convertMarkdown, findPlaceholders, citeKeysOf, inspectLatex, validateTexStructure, imagesOf } = require('./latex')
 const { createZip } = require('./zip')
+const { fillTemplate } = require('./template')
 
 // Paket ekspor (MTS 41.2 D): main.tex, references.bib, README.txt, manifest.json. Dibangun on-demand dan tidak
 // disimpan di server (tidak ada artefak yang perlu dilindungi/dibersihkan; unduhan hanya lewat sesi pemilik).
 // Gambar milik proyek disertakan di figures/ (Tahap 12); rujukan gambar yang tidak diunggah dilaporkan sebagai peringatan.
 // figures: [{ fileName, label, caption, altText, mime, width, height, data, snippet }]
-function buildExportPackage({ project, version, references, venue = null, freshness = null, figures = [], now = new Date() }) {
+function buildExportPackage({ project, version, references, venue = null, freshness = null, figures = [], template = null, now = new Date() }) {
   const warnings = []
   const bib = buildBibtex(references)
   const bibErrors = validateBibtex(bib.bib, bib.included)
@@ -17,7 +18,13 @@ function buildExportPackage({ project, version, references, venue = null, freshn
   warnings.push(...bib.warnings)
 
   let tex
-  if (version.format === 'latex') {
+  let filled = null
+  if (template) {
+    filled = fillTemplate({ files: template.files, version })
+    if (!filled) throw Object.assign(new Error('TEMPLATE_NO_DOCUMENT'), { code: 'TEMPLATE_NO_DOCUMENT' })
+    tex = filled.tex
+    warnings.push(...filled.warnings, ...inspectLatex(tex))
+  } else if (version.format === 'latex') {
     tex = version.source.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
     warnings.push('Naskah LaTeX diteruskan apa adanya sebagai main.tex (tidak diubah).')
     warnings.push(...inspectLatex(tex))
@@ -38,7 +45,7 @@ function buildExportPackage({ project, version, references, venue = null, freshn
   const included = new Set(figures.map((f) => f.fileName.toLowerCase()))
   const images = imagesOf(version.source).filter((p) => !included.has(String(p).split(/[\\/]/).pop().toLowerCase()))
   if (images.length) warnings.push(`Gambar dirujuk tetapi TIDAK disertakan dalam paket: ${images.slice(0, 10).join(', ')}. Tambahkan manual.`)
-  if (!venue) warnings.push('Venue belum dipilih: tidak ada pencocokan aturan venue; template yang dipakai generik.')
+  if (template) { /* template pengguna dipakai: peringatan template venue tidak relevan */ } else if (!venue) warnings.push('Venue belum dipilih: tidak ada pencocokan aturan venue; template yang dipakai generik.')
   else warnings.push(`Template venue tidak disertakan: tidak ada template resmi yang diverifikasi untuk ${venue.name}. Gunakan template resmi penerbit/konferensi lalu salin isi main.tex.`)
   if (venue && freshness && !freshness.trustworthy) warnings.push(`Aturan venue belum dapat dipercaya (${freshness.state}); jangan mengandalkan paket ini untuk kepatuhan format.`)
 
@@ -53,6 +60,7 @@ function buildExportPackage({ project, version, references, venue = null, freshn
     venue: venue ? { slug: venue.slug, version: venue.version, status: venue.status, verification: venue.verification } : null,
     references: { exported: bib.included.length, excluded: bib.excluded.length },
     placeholders: placeholders.length,
+    ...(template ? { template: String(template.name).slice(0, 120) } : {}),
     ...(figures.length ? { figures: figures.map((f) => ({ file: `figures/${f.fileName}`, label: f.label, caption: f.caption, altText: f.altText, width: f.width, height: f.height })) } : {}),
     warnings
   }
@@ -82,6 +90,15 @@ function buildExportPackage({ project, version, references, venue = null, freshn
     { name: 'README.txt', data: readme },
     { name: 'manifest.json', data: `${JSON.stringify(manifest, null, 2)}\n` }
   ]
+  // berkas gaya dari template pengguna; nama yang bentrok dengan isi paket dilewati
+  if (filled) {
+    const reserved = /^(main\.tex|references\.bib|readme\.txt|manifest\.json|figures\.tex|figures\/.*)$/i
+    for (const f of template.files) {
+      if (f.name === filled.main) continue
+      if (reserved.test(f.name) || !/^[^\\:]+\.(tex|cls|sty|bst)$/i.test(f.name) || f.name.split('/').some((x) => !x || x === '.' || x === '..')) { const note = `Berkas template ${f.name} dilewati karena namanya dipakai paket ini atau tidak aman.`; warnings.push(note); continue }
+      files.push({ name: f.name, data: f.text })
+    }
+  }
   if (figures.length) files.push({ name: 'figures.tex', data: `${figures.map((f) => f.snippet).join('\n\n')}\n` }, ...figures.map((f) => ({ name: `figures/${f.fileName}`, data: f.data })))
   return { zip: createZip(files, now), files, manifest, warnings }
 }

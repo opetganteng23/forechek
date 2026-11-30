@@ -1,6 +1,7 @@
 'use strict'
 const { AppError } = require('@publication-prepare/core')
 const { checkFigures, snippet, fileName, fileStem } = require('./checks')
+const { diagramProblem } = require('./diagram')
 
 const MAX_FIGURES = 30
 const MAX_PROJECT_BYTES = 40 * 1024 * 1024
@@ -25,7 +26,7 @@ function createFigureService({ store, projects, process: processImage }) {
     if (write && p.project.status !== 'active') throw conflict('Paper diarsipkan. Pulihkan sebelum mengubah gambar.', 'ARCHIVED')
     return p
   }
-  const view = (f, format) => ({ id: String(f.id), name: f.name, label: f.label, caption: f.caption, altText: f.altText, mime: f.mime, width: f.width, height: f.height, bytes: f.bytes, createdAt: f.createdAt, fileName: fileName(f), snippet: snippet(f, format), warnings: f.warnings || [] })
+  const view = (f, format) => ({ id: String(f.id), name: f.name, label: f.label, caption: f.caption, altText: f.altText, mime: f.mime, width: f.width, height: f.height, bytes: f.bytes, createdAt: f.createdAt, fileName: fileName(f), snippet: snippet(f, format), warnings: f.warnings || [], diagramSource: f.diagramSource || '' })
 
   async function list(userId, projectId) {
     const { version } = await owned(userId, projectId)
@@ -71,6 +72,11 @@ function createFigureService({ store, projects, process: processImage }) {
       if (!LABEL_RE.test(label)) throw bad('Label diawali huruf dan hanya memuat huruf, angka, titik dua, garis bawah, atau tanda hubung', 'LABEL_INVALID')
       patch.label = label
       patch.stem = fileStem(label)
+    }
+    if (input.diagramSource !== undefined) {
+      const problem = input.diagramSource === '' ? null : diagramProblem(input.diagramSource)
+      if (problem) throw bad(problem, 'DIAGRAM_INVALID')
+      patch.diagramSource = input.diagramSource
     }
     if (!Object.keys(patch).length) throw bad('Tidak ada perubahan', 'FIELD_INVALID')
     try {

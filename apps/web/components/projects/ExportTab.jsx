@@ -14,22 +14,43 @@ export default function ExportTab({ projectId, revision }) {
   const confirm = useConfirm()
   const [info, setInfo] = useState(null)
   const [error, setError] = useState('')
+  const [templates, setTemplates] = useState([])
+  const [template, setTemplate] = useState('')
+  const query = template ? `template=${template}` : ''
+
+  useEffect(() => {
+    let alive = true
+    apiFetch(`/api/projects/${projectId}/target`)
+      .then((d) => alive && setTemplates(d.sources.filter((s) => s.kind === 'latex')))
+      .catch(() => {})
+    return () => { alive = false }
+  }, [projectId])
 
   useEffect(() => {
     let alive = true
     setInfo(null)
     setError('')
-    apiFetch(`/api/projects/${projectId}/export?format=json`)
+    apiFetch(`/api/projects/${projectId}/export?format=json&${query}`)
       .then((d) => alive && setInfo(d))
       .catch((e) => alive && setError(errText(e)))
     return () => { alive = false }
-  }, [projectId, revision])
+  }, [projectId, revision, query])
 
   return (
     <section className="mt-5 max-w-3xl space-y-5">
       <p className="text-sm text-ink-soft">
         Paket ZIP berisi <code>main.tex</code>, <code>references.bib</code> (hanya referensi <strong>terverifikasi</strong>), README, dan manifest versi/venue. Paket dibuat saat Anda mengunduh dan tidak disimpan di server. Hanya naskah yang sudah DISIMPAN (versi tersimpan) yang diekspor; teks editor yang belum disimpan tidak ikut.
       </p>
+      {templates.length > 0 && (
+        <div>
+          <label htmlFor="export-template" className="block text-sm font-semibold text-ink">Template LaTeX</label>
+          <select id="export-template" className="field mt-1" value={template} onChange={(e) => setTemplate(e.target.value)} data-testid="export-template">
+            <option value="">Template generik</option>
+            {templates.map((t) => <option key={t.id} value={t.id}>{t.name} (template Anda)</option>)}
+          </select>
+          <p className="mt-1 text-xs text-ink-faint">Naskah diisikan ke template yang Anda unggah di tab Target. Contoh isi dan daftar pustaka contoh pada template diganti. Periksa hasilnya sebelum mengompilasi.</p>
+        </div>
+      )}
       <Alert kind="error">{error}</Alert>
       {!info && !error && <p className="text-sm text-ink-faint">Memeriksa paket...</p>}
       {info && (
@@ -48,7 +69,7 @@ export default function ExportTab({ projectId, revision }) {
             type="button"
             data-testid="export-download"
             onClick={async () => {
-              if (await confirm({ title: 'Unduh paket ZIP?', message: 'Paket dibuat dari naskah tersimpan (versi aktif) dan referensi terverifikasi. Teks editor yang belum disimpan tidak ikut.', confirmText: 'Ya, unduh' })) window.location.assign(`/api/projects/${projectId}/export`)
+              if (await confirm({ title: 'Unduh paket ZIP?', message: 'Paket dibuat dari naskah tersimpan (versi aktif) dan referensi terverifikasi. Teks editor yang belum disimpan tidak ikut.', confirmText: 'Ya, unduh' })) window.location.assign(`/api/projects/${projectId}/export${query ? `?${query}` : ''}`)
             }}
             className="inline-block rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-sky-700"
           >

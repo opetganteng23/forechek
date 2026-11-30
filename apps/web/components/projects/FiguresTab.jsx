@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import DiagramEditor from './DiagramEditor'
 import { apiFetch, apiUpload } from '../../lib/clientApi'
 import { Alert, inputClass } from '../auth/ui'
 import { useConfirm } from '../providers/ConfirmProvider'
@@ -14,6 +15,7 @@ export default function FiguresTab({ projectId, revision, archived }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [diagram, setDiagram] = useState('')
   const input = useRef(null)
   const base = `/api/projects/${projectId}/figures`
 
@@ -66,6 +68,11 @@ export default function FiguresTab({ projectId, revision, archived }) {
         <p className="text-xs text-ink-faint">PNG atau JPEG, maksimal 5 MB, paling banyak {data.limits.count} gambar. Data kamera dan metadata lain dibuang saat diunggah. SVG tidak diterima.</p>
       </div>
 
+      <DiagramEditor source={diagram} onSource={setDiagram} disabled={busy || archived} onSave={(file, source) => act(async () => {
+        const d = await apiUpload(base, file)
+        await apiFetch(`${base}/${d.figure.id}`, { method: 'PATCH', body: { diagramSource: source } })
+      }, 'Diagram disimpan sebagai gambar. Lengkapi teks alternatif dan keterangannya.')} />
+
       {data.checks.length > 0 && (
         <div className="card" data-testid="figure-checks">
           <p className="border-b border-base-border px-4 py-2.5 text-sm font-semibold text-ink">Pemeriksaan gambar</p>
@@ -82,14 +89,14 @@ export default function FiguresTab({ projectId, revision, archived }) {
 
       {data.figures.length === 0 ? <EmptyState title="Belum ada gambar">Unggah gambar pertama Anda.</EmptyState> : (
         <ul className="space-y-4">
-          {data.figures.map((f) => <Figure key={`${f.id}-${f.label}-${f.caption}-${f.altText}`} projectId={projectId} figure={f} busy={busy} archived={archived} onSave={(patch) => act(() => apiFetch(`${base}/${f.id}`, { method: 'PATCH', body: patch }), 'Perubahan disimpan.')} onRemove={() => remove(f)} />)}
+          {data.figures.map((f) => <Figure key={`${f.id}-${f.label}-${f.caption}-${f.altText}`} projectId={projectId} figure={f} busy={busy} archived={archived} onSave={(patch) => act(() => apiFetch(`${base}/${f.id}`, { method: 'PATCH', body: patch }), 'Perubahan disimpan.')} onRemove={() => remove(f)} onDiagram={() => { setDiagram(f.diagramSource); document.getElementById('diagram-source')?.scrollIntoView({ block: 'center' }) }} />)}
         </ul>
       )}
     </section>
   )
 }
 
-function Figure({ projectId, figure: f, busy, archived, onSave, onRemove }) {
+function Figure({ projectId, figure: f, busy, archived, onSave, onRemove, onDiagram }) {
   const [v, setV] = useState({ label: f.label, caption: f.caption, altText: f.altText })
   const [copied, setCopied] = useState('')
   const changed = v.label !== f.label || v.caption !== f.caption || v.altText !== f.altText
@@ -128,6 +135,7 @@ function Figure({ projectId, figure: f, busy, archived, onSave, onRemove }) {
         <button type="button" className="btn-secondary btn-sm" onClick={copy} data-testid="figure-copy">Salin kode</button>
         <a className="btn-secondary btn-sm" href={src} download={f.fileName}>Unduh</a>
         <button type="button" className="btn-secondary btn-sm" disabled={busy || archived} onClick={onRemove} data-testid="figure-delete">Hapus</button>
+        {f.diagramSource && <button type="button" className="btn-secondary btn-sm" onClick={onDiagram} data-testid="figure-diagram">Buka sumber diagram</button>}
         {copied && <span role="status" className="text-xs text-ink-faint">{copied}</span>}
       </div>
     </li>

@@ -7,10 +7,11 @@ export const dynamic = 'force-dynamic'
 // Paket dibangun saat diminta dan tidak disimpan di server; akses hanya untuk pemilik proyek (sesi).
 // Batas laju terpisah: pratinjau tidak menghabiskan kuota unduhan.
 export const GET = withApi(async ({ request, session, params }) => {
-  const preview = new URL(request.url).searchParams.get('format') === 'json'
+  const query = new URL(request.url).searchParams
+  const preview = query.get('format') === 'json'
   await enforceLimit(preview ? { name: 'export-preview', key: session.user.id, windowMs: 60_000, max: 30 } : { name: 'export', key: session.user.id, windowMs: 60_000, max: 10 })
   const svc = await exportsService()
-  const pkg = await svc.build({ userId: session.user.id, projectId: params.id })
+  const pkg = await svc.build({ userId: session.user.id, projectId: params.id, templateId: query.get('template') })
   if (preview) return { manifest: pkg.manifest, warnings: pkg.warnings, overleaf: pkg.overleaf }
   const name = `naskah-v${pkg.manifest.manuscriptVersion.number}.zip`
   return new Response(pkg.zip, {

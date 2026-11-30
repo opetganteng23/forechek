@@ -5,8 +5,8 @@ export const dynamic = 'force-dynamic'
 
 export const PATCH = withApi(
   async ({ request, session, params }) => {
-    const { label, caption, altText } = await readJson(request, 8000)
-    return (await figureService()).update(session.user.id, params.id, params.figureId, { label, caption, altText })
+    const { label, caption, altText, diagramSource } = await readJson(request, 24_000)
+    return (await figureService()).update(session.user.id, params.id, params.figureId, { label, caption, altText, diagramSource })
   },
   { rateLimit: { name: 'figure-update', windowMs: 60_000, max: 60 } }
 )
