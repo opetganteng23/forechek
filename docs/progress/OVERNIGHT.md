@@ -45,3 +45,39 @@ Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
 | 11-30 21:50 | penutup | Gerbang penuh cabang hotfix dimulai; laporan Tahap 14 ditulis | menunggu gerbang |
 | 11-30 22:09 | penutup | Gerbang penuh hotfix/redos-teks (1b0d5bf): LULUS 25 dari 25 (unit 498, e2e 438/438, UI 173/173) | siap diterapkan pemilik |
 | 11-30 22:09 | penutup | Dokumen di-commit; gerbang akhir pada commit akhir cabang fitur dimulai | menunggu gerbang |
+| 11-30 22:35 | penutup | Gerbang akhir cabang fitur (bcf74cc): LULUS 35 dari 35 (unit 563, e2e 562/562, UI 265/265, audit 0 masalah) | hijau |
+
+## git log singkat saat penutupan
+
+Commit di bawah ini ditambah satu commit penutup (dokumen saja).
+
+```
+bcf74cc docs: laporan Tahap 14 dan ringkasan Tahap 10-14, status, hasil gerbang hotfix
+4c2e929 fix(tahap11-14): pola akhiran linear pada pemandu, ekspor Word, dan draw.io
+62bb35c fix(keamanan): pola akhiran tak berjangkar pada daftar pustaka, sitasi, kata kunci, judul, dan usulan edit tidak lagi kuadratik (D17-09)
+a07cf6a feat(tahap14): ekspor Word, impor dan ekspor draw.io, grafik dari CSV (D17-10)
+17c4b1b docs: D17-09 perbaikan pola lambat
+eca374b fix(keamanan): hentikan pola teks polinomial yang dapat membekukan server (parser judul, abstrak, LaTeX, komentar XML) (D17-09)
+db96fef docs(tahap13): laporan gerbang LULUS pada 2132a11, status
+2132a11 fix(tahap13): contoh diagram tanpa tanda panah (pemindai teks tampil)
+507a54d feat(tahap13): diagram Mermaid dirender di peramban dan ekspor naskah ke template LaTeX pengguna (D17-07, D17-08)
+9540eea docs(tahap12): laporan gerbang LULUS pada 56038e4, status
+56038e4 feat(tahap12): unggah gambar PNG/JPEG yang dibersihkan, alt text, pemeriksaan, dan ekspor figures
+1b3f455 fix(coach): kata bilangan seratus, seribu, belasan Inggris, dan dozen ikut diperiksa (O-26)
+6e0dcb1 docs(tahap11): laporan gerbang LULUS pada 2474440, status
+2474440 feat(tahap11): pemandu penulisan per bagian dengan penjaga anti-karangan dan persetujuan penulis
+1807b45 docs(tahap10): laporan gerbang LULUS pada b884f04, status
+b884f04 perf(parser): klasifikasi judul sekali jalan dan jalur cepat; keluaran identik (D17-06)
+9046d99 docs(overnight): waktu log
+21efdbb feat(tahap10): target dari pedoman teks dan template LaTeX dengan bukti, konfirmasi per aturan, dan integrasi pemeriksaan
+21a17cb chore(overnight): penjaga anti-tidur, rencana Tahap 10-14, keputusan D17
+```
+
+Cabang hotfix/redos-teks (di atas main):
+
+```
+1b0d5bf fix(keamanan): pola akhiran tak berjangkar pada daftar pustaka, sitasi, kata kunci, judul, dan usulan edit tidak lagi kuadratik (D17-09)
+14f4fe4 fix(importer): pembaca komentar XML tanpa teks yang menyerupai tanda panah (pemindai teks tampil)
+b1772fd fix(keamanan): hentikan pola teks polinomial yang dapat membekukan server (parser judul, abstrak, LaTeX, komentar XML) (D17-09)
+c5ddccb perf(parser): klasifikasi judul sekali jalan dan jalur cepat; keluaran identik (D17-06)
+```

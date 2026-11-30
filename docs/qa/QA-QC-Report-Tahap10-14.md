@@ -25,7 +25,16 @@ Putaran perbaikan gerbang: Tahap 10 (tes waktu parser gagal; parser dipercepat, 
 
 ## 2. Gerbang akhir pada commit akhir
 
-GERBANG_AKHIR
+`bash scripts/qa/gate.sh` pada commit `bcf74cc`, pohon kerja bersih, 2026-11-30 22:11 sampai 22:35: **LULUS 35 dari 35 tahap** (24 menit). Commit sesudahnya hanya mengubah dokumen di `docs/`.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Lint | 0 error, 10 peringatan |
+| Unit | 563 lulus, 0 gagal |
+| Build | lulus, 1 baris peringatan |
+| e2e HTTP (termasuk proxy 3/3) | 562/562 |
+| UI Chrome | 265/265 |
+| Audit klik | 32 halaman, 219 tautan (187 diklik), 401 tombol (363 diklik), 0 tanpa efek, 0 masalah |
 
 ## 3. Gerbang cabang hotfix
 
