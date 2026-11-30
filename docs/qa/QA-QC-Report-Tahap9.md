@@ -129,4 +129,5 @@ Catatan tingkat: kerentanan lama diterima pemilik pada tahap sebelumnya dan tida
 - Rilis `20261129-213349` aktif; rilis sebelumnya `20261117-201612` disimpan untuk rollback. Database dicadangkan sebelum aktivasi (`backups/` di server).
 - Sesudah aktif: `/`, `/login`, `/register`, `/privacy`, `/terms`, `/api/health` 200; `/dashboard` 307; API tanpa sesi (termasuk impor) 401; CSP dan HSTS ada; indeks TTL `importsessions` terbentuk; pm2 stabil.
 - Impor di server (proses Node terpisah, `nice`): 20 sampai 200 halaman median 549 sampai 1063 ms; 14,7 MB dua serentak median 700 ms, puncak RSS 179 MB; 14,9 MB satu gambar dua serentak puncak 221 MB.
+- Sesudahnya `main` di-fast-forward ke `ce13e03`, di-push, dan di-deploy ulang sebagai rilis `20261130-123409` (kode sama dengan `ad22a6e`, selisihnya hanya dokumen; pemeriksaan publik yang sama lulus).
 - Blok Caddy di server tidak diubah (hanya `encode` dan `reverse_proxy`); batas ukuran ditegakkan aplikasi (O-18 tetap terbuka).

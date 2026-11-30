@@ -38,7 +38,7 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | LULUS pada commit ad22a6e lewat `bash scripts/qa/gate.sh` (25 tahap: unit 494, e2e 438, UI 173, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap9.md). Di-deploy ke produksi 2026-11-30 (rilis 20261129-213349, dari branch; belum di-merge ke main). O-17 dan O-20 ditutup; O-18, O-19, O-21 terbuka |
+| 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | LULUS pada commit ad22a6e lewat `bash scripts/qa/gate.sh` (25 tahap: unit 494, e2e 438, UI 173, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap9.md). Di-deploy ke produksi 2026-11-30 (di-merge ke main pada ce13e03; rilis 20261130-123409 dibangun dari main). O-17 dan O-20 ditutup; O-18, O-19, O-21 terbuka |
 | 10 | Target dari pedoman teks dan template LaTeX | BELUM (gerbang Tahap 9 sudah hijau) |
 | 11 sampai 14 | Pemandu penulisan, gambar, Mermaid/template, ekspor Word/draw.io/CSV | BELUM, di luar lingkup saat ini |
 
