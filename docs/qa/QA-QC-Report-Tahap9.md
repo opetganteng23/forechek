@@ -103,12 +103,12 @@ Beda tujuh skrip dengan versi lama: jumlah pemeriksaan sama (32, 27, 20, 18, 20,
 - `gate.sh` di Linux atau macOS (memakai `netstat` dan `taskkill`; hanya diuji di Windows dengan Git Bash).
 - `nginx -t` untuk `deploy/nginx/forechek.conf`: nginx tidak tersedia.
 - `caddy validate` untuk `deploy/shared-host/Caddyfile.forechek`: caddy tidak tersedia; blok baru belum diterapkan di server.
-- Kinerja dan memori impor di server produksi (server bersama dengan memori ketat; pm2 `max_memory_restart` 600M).
+- Memori proses aplikasi yang berjalan di produksi saat melayani impor (yang diukur baru proses terpisah, bagian 7).
 - Dokumen Word nyata dari berbagai versi Word, LibreOffice, atau Google Docs; berkas Zotero, Mendeley, dan EndNote nyata (hanya fixture buatan tes).
 - Ketepatan heuristik judul dan pengurai daftar pustaka pada naskah nyata.
 - Verifikasi referensi dengan penyedia literatur nyata (tes memakai penyedia tiruan).
 - Peramban selain Chrome; pembaca layar; Lighthouse.
-- Tahap 9 belum di-deploy ke produksi.
+- Impor Word lewat HTTPS publik dengan akun nyata sesudah deploy (yang diperiksa hanya penolakan tanpa sesi).
 
 ## 6. Temuan terbuka dan risiko
 
@@ -117,8 +117,16 @@ O-17 dan O-20 ditutup pada gerbang ini (bagian 3).
 | ID | Tingkat | Isi |
 |---|---|---|
 | O-18 | P2 | **Terbuka.** Konfigurasi proxy (nginx dan Caddy) belum divalidasi; blok Caddy produksi belum menerapkan batas per rute. |
-| O-19 | P2 | **Terbuka.** Memori impor di server produksi belum diukur. |
+| O-19 | P2 | **Terbuka sebagian.** Di server, proses terpisah terukur (bagian 7); memori aplikasi pm2 saat melayani impor nyata belum diukur. |
 | O-21 | P3 | Berkas di dalam objek tertanam (arsip terkompresi) tidak dipindai; objek tertanam kini dibuang utuh sebelum diurai. |
 | lama | P1 diterima | `npm audit --omit=dev`: 2 kerentanan lama (next kritis, postcss tinggi), sudah dicatat sebelumnya dengan mitigasi; bukan dari Tahap 9. Termasuk dependensi pengembangan: 11, sama sebelum dan sesudah penambahan alat uji. |
 
 Catatan tingkat: kerentanan lama diterima pemilik pada tahap sebelumnya dan tidak dibuka oleh Tahap 9; sebaiknya dijadwalkan pembaruannya sebelum rilis berikutnya.
+
+## 7. Deploy produksi (2026-11-30)
+
+- Commit `ad22a6e`; gerbang penuh ulang LULUS 25/25 (unit 494, e2e 438, UI 173, audit klik 0 masalah). Putaran pertama pada commit yang sama gagal 2 skrip UI (`Navigating frame was detached`) saat laptop masuk mode siaga; lulus pada putaran ulang dengan mode siaga ditahan.
+- Rilis `20261129-213349` aktif; rilis sebelumnya `20261117-201612` disimpan untuk rollback. Database dicadangkan sebelum aktivasi (`backups/` di server).
+- Sesudah aktif: `/`, `/login`, `/register`, `/privacy`, `/terms`, `/api/health` 200; `/dashboard` 307; API tanpa sesi (termasuk impor) 401; CSP dan HSTS ada; indeks TTL `importsessions` terbentuk; pm2 stabil.
+- Impor di server (proses Node terpisah, `nice`): 20 sampai 200 halaman median 549 sampai 1063 ms; 14,7 MB dua serentak median 700 ms, puncak RSS 179 MB; 14,9 MB satu gambar dua serentak puncak 221 MB.
+- Blok Caddy di server tidak diubah (hanya `encode` dan `reverse_proxy`); batas ukuran ditegakkan aplikasi (O-18 tetap terbuka).
