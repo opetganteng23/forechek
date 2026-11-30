@@ -197,6 +197,50 @@ mongosh "mongodb://127.0.0.1:27017/forechek_restoretest" --eval 'db.dropDatabase
 ```
 Catat tanggal/hasil di `docs/ops/RUNBOOK.md` (tabel hasil uji). Setelah restore ke produksi, ulangi permintaan penghapusan data yang masuk sejak backup.
 
+## 9A. Server bersama: cadangan, uji pulih, salinan luar server
+
+Berlaku untuk produksi saat ini (bagian 3A). Host tidak punya `mongodump`; database `forechek` berada di kontainer bersama `ailabs-deploy-mongo-1`. `backup-mongo.sh` di bagian 9 TIDAK dipakai di sini.
+
+**Cadangan harian** (terpasang 2026-11-30): [`backup-mongo-docker.sh`](../deploy/scripts/backup-mongo-docker.sh) disalin ke `~/apps/forechek/bin/` (jalur tetap, tidak ikut rilis; salin ulang bila skrip berubah). Cron pengguna `ailolabs`:
+```
+15 3 * * * /usr/bin/env bash /home/ailolabs/apps/forechek/bin/backup-mongo-docker.sh >> /home/ailolabs/apps/forechek/logs/backup.log 2>&1
+```
+Arsip di `~/apps/forechek/backups/harian/` (folder 700, berkas 600), disimpan 7 hari. Gagal berarti keluar non-nol, baris `GAGAL` di log, tanpa menghapus arsip lama. **Belum ada pemberitahuan otomatis**: periksa `tail ~/apps/forechek/logs/backup.log`. Crontab sebelum perubahan disimpan di `backups/crontab-sebelum.txt`.
+
+**Uji pulih** (ulangi berkala): `bash ~/apps/forechek/bin/restore-test.sh`. Memulihkan ke `forechek_ujipulih_<waktu>`, membandingkan jumlah dokumen tiap koleksi, lalu menghapus database sementara itu. Jalankan segera sesudah cadangan.
+
+**Salinan di luar server** (dijalankan pemilik di laptop Windows, dari folder repo):
+1. Sekali saja, simpan tujuan dan kunci sebagai variabel pengguna (tidak masuk repo):
+   ```powershell
+   [Environment]::SetEnvironmentVariable('FORECHEK_SSH_TUJUAN', 'pengguna@alamat-server', 'User')
+   [Environment]::SetEnvironmentVariable('FORECHEK_SSH_KUNCI', 'C:\jalur\kunci.pem', 'User')
+   ```
+   Buka terminal baru sesudahnya.
+2. Unduh cadangan terbaru:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy\scripts\ambil-cadangan.ps1
+   ```
+   Hasil di `%USERPROFILE%\Backup-Forechek`, diverifikasi SHA-256. Skrip menolak folder tujuan di dalam repo dan tidak menghapus salinan lama.
+3. Arsip memuat data pengguna: pastikan disk laptop terenkripsi (BitLocker) dan hapus salinan lama sesuai kebijakan privasi.
+
+**Memulihkan ke produksi** (hanya saat insiden, menimpa data): hentikan aplikasi (`pm2 stop forechek`), cadangkan keadaan sekarang, lalu `docker exec -i ailabs-deploy-mongo-1 mongorestore --archive --gzip --drop --nsInclude='forechek.*' < ARSIP`, jalankan `pm2 start forechek`. Perintah ini belum pernah diuji terhadap produksi.
+
+### Email (diperiksa 2026-11-30)
+SMTP `smtp.gmail.com:587` (STARTTLS wajib), kredensial terisi, uji login berhasil tanpa mengirim email. `REQUIRE_EMAIL_VERIFICATION=false`: tautan verifikasi dikirim saat daftar, tetapi akun yang belum verifikasi tetap bisa masuk. Sebelum mengubahnya menjadi `true`: daftar satu akun nyata dan pastikan email diterima serta tautannya bekerja; ubah `shared/.env.local`, lalu `pm2 reload forechek --update-env`.
+
+### Autentikasi MongoDB: RENCANA, belum diterapkan (menunggu persetujuan)
+Keadaan: `mongod` 7.0.37 bersama tanpa `--auth`, 0 pengguna database, port tidak dibuka ke publik, tetapi semua kontainer di jaringan Docker dan semua proses di host dapat membaca database `forechek`. Menyalakan `--auth` pada instans bersama memutus aplikasi lain, sehingga rencananya **instans terpisah milik Forechek**.
+
+| Butir | Rencana |
+|---|---|
+| Kontainer | `forechek-mongo`, image `mongo:7` yang sudah ada, volume `forechek_mongo_data`, port hanya `127.0.0.1:27018`, jaringan sendiri, `--auth`, cache WiredTiger 0,25 GB, batas memori 512 MB, `restart unless-stopped` |
+| Pengguna | `forechek_admin` (root, hanya untuk pemeliharaan); `forechek_app` dengan `readWrite` pada `forechek` saja; `forechek_backup` dengan `read` pada `forechek` saja |
+| Rahasia | dibuat di server, tidak dicetak; `MONGODB_URI=mongodb://forechek_app:SANDI@127.0.0.1:27018/forechek?authSource=forechek` di `shared/.env.local` (salinan lama disimpan, 600) |
+| Cadangan | skrip membaca URI `forechek_backup` dari berkas 600 lewat `--config`, bukan argumen baris perintah; uji pulih memakai kontainer sementara |
+| Urutan | (1) buat kontainer dan pengguna, uji hak: aplikasi tidak bisa membaca database lain; (2) gladi: salin data, bandingkan; (3) `pm2 stop forechek` (henti sekitar 2 menit); (4) cadangan akhir, pulihkan ke instans baru, bandingkan jumlah; (5) ganti `MONGODB_URI`; (6) `pm2 start`, periksa health, login, buka paper; (7) perbarui cron cadangan, jalankan sekali dan uji pulih |
+| Rollback | kembalikan `.env.local` lama dan `pm2 reload`. Data yang ditulis sesudah peralihan disalin balik dari instans baru lebih dulu. Database `forechek` lama dibiarkan utuh minimal 14 hari; penghapusannya perlu persetujuan terpisah |
+| Batas | proses lain milik pengguna `ailolabs` di host tetap dapat membaca `.env.local`; pengguna dengan akses Docker tetap setara root |
+
 ## 10. Operasional harian
 
 - Log: `pm2 logs forechek`, `/var/log/forechek/*.log` (tanpa isi naskah/prompt/rahasia).

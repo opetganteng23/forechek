@@ -41,6 +41,6 @@ Pengguna dapat menghapus akun sendiri (`DELETE /api/account`). Untuk permintaan 
 
 | Prosedur | Tanggal | Hasil | Catatan |
 |---|---|---|---|
-| Restore dari backup | - | BELUM DIUJI | - |
+| Restore dari backup | 2026-11-30 | LULUS sebagian | `restore-test.sh` di server produksi: 19 koleksi, 1 dokumen sumber = 1 dokumen pulihan, 0 tidak cocok, pulih 2 detik, arsip 2.398 byte. Langkah 3 (menjalankan aplikasi terhadap hasil pulih) tidak dilakukan; volume data hampir kosong sehingga waktu pulih belum bermakna |
 | Rollback tag N-1 | - | BELUM DIUJI | - |
 | Alert health/5xx | - | BELUM DIUJI | - |

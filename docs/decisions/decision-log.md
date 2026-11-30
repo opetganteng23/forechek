@@ -369,3 +369,15 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 - Cadangan `forechek-*` dan `pra-*.archive.gz`: dihapus bila lebih tua dari 14 hari, tetapi 3 terbaru selalu disimpan agar jeda deploy panjang tidak menghabiskan semua cadangan. Log build: 5 terbaru. `out.log` dan `error.log`: rotasi salin-lalu-kosongkan di atas 10 MB, 7 arsip (sama dengan pm2-logrotate yang sudah aktif di server).
 - Konsekuensi: rollback siap pakai hanya satu langkah ke belakang; versi lebih lama dibangun ulang dari git.
 - Diuji pada folder tiruan (`deploy/test/prune.test.js`, ikut `npm test`) di Windows. Belum dijalankan di Linux atau di server.
+
+### D16-10 - Cadangan harian produksi di server bersama
+- `backup-mongo-docker.sh` (mongodump lewat kontainer, hanya membaca) pada cron 03.15 WIB; aplikasi lain di server memakai 02.00 dan 02.30. Retensi 7 hari; rotasi hanya sesudah arsip baru terbukti memuat koleksi `forechek`. Skrip berada di `~/apps/forechek/bin/` agar tidak bergantung pada rilis.
+- Uji pulih 2026-11-30: 19 koleksi, 1 dokumen, 0 tidak cocok; database sementara dihapus.
+- Salinan luar server diambil manual dengan `ambil-cadangan.ps1`; alamat dan kunci server tidak disimpan di repo. Risiko tersisa: tanpa jadwal otomatis ke luar server dan tanpa pemberitahuan gagal.
+
+### D16-11 - Autentikasi MongoDB lewat instans terpisah (DIUSULKAN, menunggu persetujuan)
+- Instans `mongo` bersama berjalan tanpa autentikasi. Menyalakannya mengharuskan restart dan perubahan pada aplikasi lain, di luar wewenang proyek ini. Diusulkan kontainer khusus Forechek dengan hak minimal; rincian, urutan, dan rollback di DEPLOY.md bagian 9A.
+
+### D16-12 - Disk dan email: tidak ada perubahan
+- Tidak ada image atau volume Docker bernama Forechek (aplikasi berjalan dengan pm2); tidak ada image yang diusulkan untuk dihapus. `mongo:7`, `caddy:2`, dan `python:3.12-slim` bukan milik Forechek.
+- SMTP terkonfigurasi dan login berhasil; `REQUIRE_EMAIL_VERIFICATION` tetap `false` sampai pengiriman ke kotak masuk dan tautan verifikasi diuji pemilik.

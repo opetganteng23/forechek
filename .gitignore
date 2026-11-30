@@ -49,6 +49,9 @@ Thumbs.db
 .qa-out/
 .audit-result.json
 
+# Cadangan database (memuat data pengguna, jangan pernah di-commit)
+*.archive.gz
+
 # Naskah pribadi untuk uji impor (jangan pernah di-commit)
 _uji-docx/
 

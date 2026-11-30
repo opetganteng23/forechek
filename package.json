@@ -12,7 +12,7 @@
     "build": "npm run build --workspace=apps/web",
     "start": "npm run start --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/web && eslint packages scripts --ext .js",
-    "test": "npm test --workspaces --if-present && node --test deploy/test/prune.test.js",
+    "test": "npm test --workspaces --if-present && node --test deploy/test/prune.test.js deploy/test/backup.test.js",
     "seed:journals": "node scripts/seedJournals.js",
     "seed:venues": "node scripts/seedVenues.js",
     "seed:admin": "node scripts/seedAdmin.js",
