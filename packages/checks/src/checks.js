@@ -45,7 +45,8 @@ function result(checkId, group, label, status, detail, evidence = [], extra = {}
 }
 
 // Abstrak sebaris ("**Abstract—** teks"): dikenali sebagai abstrak bila parser tidak menemukan bagian abstrak.
-const INLINE_ABSTRACT = /^[ \t]*(\*\*|__)?(abstract|abstrak)[ \t]*[—–:-]*(\*\*|__)?[ \t]*[—–:-]*[ \t]*(?=\S)/im
+// Setiap bagian pola tidak tumpang tindih: bentuk lama berderet [ \t]* dan melambat secara polinomial pada deretan spasi.
+const INLINE_ABSTRACT = /^[ \t]*(\*\*|__)?(abstract|abstrak)[ \t]*(?:(?:[—–:-]+)?(?:\*\*|__)[ \t]*(?:[—–:-]+[ \t]*)?|(?:[—–:-]+(?:[ \t]+(?:[—–:-]+[ \t]*)?)?)?)(?=\S)/im
 
 function runChecks({ source, parse, references = [], venue = null, now = new Date() }) {
   source = String(source).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n') // offset parser mengacu ke teks ternormalisasi
