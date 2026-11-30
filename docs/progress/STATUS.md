@@ -42,8 +42,8 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 | 10 | Target dari pedoman teks dan template LaTeX | LULUS pada b884f04 (27 tahap: unit 524, e2e 480, UI 194, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap10.md). Ekstraksi AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
 | 11 | Pemandu penulisan per bagian | LULUS pada 2474440 (29 tahap: unit 534, e2e 507, UI 213, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap11.md). AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
 | 12 | Gambar | LULUS pada 56038e4 (31 tahap: unit 543, e2e 531, UI 226, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap12.md). Belum di-deploy |
-| 13 | Diagram Mermaid dan isi template LaTeX | DIKERJAKAN |
-| 14 | Ekspor Word, draw.io, grafik dari CSV | MENUNGGU gerbang Tahap 13 |
+| 13 | Diagram Mermaid dan isi template LaTeX | LULUS pada 2132a11 (33 tahap: unit 548, e2e 545, UI 244, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap13.md). Lisensi D17-07 menunggu persetujuan. Belum di-deploy |
+| 14 | Ekspor Word, draw.io, grafik dari CSV | DIKERJAKAN |
 
 ## Keputusan sementara (provisional) yang perlu disetujui pemilik produk
 Lihat [decision-log](../decisions/decision-log.md) dan HANDOVER bagian 2: D3-02, D3-03, D3-06, D3-08, D4-02, D5-01..05, harga/kuota (D0-07), retensi (D0-08). Rumus kesiapan `formula-provisional-0.1`, ambang literatur, kuota, dan batas agen semuanya PROVISIONAL.
