@@ -8,13 +8,12 @@
 #
 # Pakai:  deploy/scripts/deploy.sh [ref]        ref default: main  (branch, tag, atau commit)
 #   RUN_TESTS=1   jalankan npm test sebelum switch (disarankan)
-#   KEEP=5        jumlah rilis yang disimpan
+#   Sesudah berhasil, prune.sh menyisakan 2 rilis dan merotasi cadangan serta log (pengaturan: lihat kepala prune.sh).
 #   SKIP_PREFLIGHT=1 lewati npm run preflight
 set -euo pipefail
 
 ROOT="${FORECHEK_ROOT:-/var/www/forechek}"
 REF="${1:-main}"
-KEEP="${KEEP:-5}"
 TS="$(date +%Y%m%d-%H%M%S)"
 REL="$ROOT/releases/$TS"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -76,8 +75,5 @@ else
   exit 1
 fi
 
-# Hapus rilis lama (simpan KEEP terbaru, selalu pertahankan rilis aktif dan sebelumnya).
-ls -1dt "$ROOT"/releases/*/ 2>/dev/null | tail -n +"$((KEEP + 1))" | while read -r old; do
-  [ "$(readlink -f "$old")" = "$(readlink -f "$ROOT/current")" ] && continue
-  rm -rf "$old"
-done
+# Pangkas: sisakan rilis aktif dan sebelumnya, rotasi cadangan dan log. Kegagalan di sini tidak membatalkan deploy yang sudah sehat.
+FORECHEK_ROOT="$ROOT" bash "$HERE/prune.sh" "$PREV" || echo "[deploy] PERINGATAN: pemangkasan gagal; periksa ruang disk" >&2

@@ -131,7 +131,12 @@ cd /var/www/forechek/source && RUN_TESTS=1 ./deploy/scripts/deploy.sh main
 pm2 startup systemd -u forechek --hp /home/forechek     # jalankan perintah yang dicetak sebagai root
 pm2 save
 ```
-`deploy.sh`: mengambil commit, membuat rilis baru di `releases/<waktu>`, `npm ci`, `preflight`, (opsional) `npm test`, `npm run build`, mengganti symlink `current` secara atomik, `pm2 startOrReload`, healthcheck (10x), dan **rollback otomatis** bila healthcheck gagal. Menyimpan 5 rilis terakhir.
+`deploy.sh`: mengambil commit, membuat rilis baru di `releases/<waktu>`, `npm ci`, `preflight`, (opsional) `npm test`, `npm run build`, mengganti symlink `current` secara atomik, `pm2 startOrReload`, healthcheck (10x), dan **rollback otomatis** bila healthcheck gagal. Sesudah berhasil, [`prune.sh`](../deploy/scripts/prune.sh) menyisakan **2 rilis** (aktif dan sebelumnya), menghapus cadangan di `$ROOT/backups` yang lebih tua dari 14 hari (3 terbaru selalu disimpan), menyimpan 5 log build, serta merotasi `out.log` dan `error.log` di `$ROOT/logs` bila melewati 10 MB (7 arsip). Cadangan dari cron di `/var/backups/forechek` dirotasi oleh `backup-mongo.sh`.
+
+Pada rilis manual (server bersama, bagian 3A), jalankan sesudah rilis baru terbukti sehat:
+```bash
+FORECHEK_ROOT=$HOME/apps/forechek bash $HOME/apps/forechek/current/deploy/scripts/prune.sh $HOME/apps/forechek/releases/<rilis-sebelumnya>
+```
 
 ## 5. Cron, retensi, log
 
