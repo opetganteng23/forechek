@@ -103,7 +103,7 @@ function citer(references) {
 
 const entry = (r, n) => {
   const authors = (r.authors || []).map((a) => [a.family, a.given].filter(Boolean).join(', ') || a.name).filter(Boolean).join('; ')
-  return `[${n}] ${[authors, r.year ? `(${r.year})` : '', r.title, r.venueName].filter(Boolean).map((x) => String(x).replace(/[.\s]+$/, '')).join('. ')}.${r.doi ? ` https://doi.org/${r.doi}` : ''}`
+  return `[${n}] ${[authors, r.year ? `(${r.year})` : '', r.title, r.venueName].filter(Boolean).map((x) => String(x).replace(/(?<![.\s])[.\s]+$/, '')).join('. ')}.${r.doi ? ` https://doi.org/${r.doi}` : ''}`
 }
 
 // ---------- OOXML ----------

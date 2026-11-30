@@ -40,7 +40,7 @@ function insertSection(source, format, parse, heading, text) {
     const first = parse.sections[0]
     if (first) at = Math.min(at, first.start)
   }
-  const head = source.slice(0, at).replace(/\s*$/, '')
+  const head = source.slice(0, at).replace(/(?<!\s)\s*$/, '')
   const tail = source.slice(at).replace(/^\s*/, '')
   return `${head}${head ? '\n\n' : ''}${block}${tail ? `\n\n${tail}` : '\n'}`
 }

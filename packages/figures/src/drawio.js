@@ -114,7 +114,7 @@ function mermaidToDrawio(source) {
     const n = nodes.get(id) || { id, label: id, shape: 'box', order: nodes.size }
     if (shape) {
       n.shape = shape[0] === '{' ? 'decision' : shape[0] === '(' ? 'round' : 'box'
-      n.label = shape.replace(/^[[({]+|[\])}]+$/g, '').replace(/^"|"$/g, '')
+      n.label = shape.replace(/^[[({]+/, '').replace(/(?<![\])}])[\])}]+$/, '').replace(/^"|"$/g, '')
     }
     nodes.set(id, n)
     return n
