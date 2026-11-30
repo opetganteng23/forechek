@@ -7,6 +7,7 @@ const ImportSession = require('./models/ImportSession')
 const GapReport = require('./models/GapReport')
 const TargetSource = require('./models/TargetSource')
 const TargetRuleSet = require('./models/TargetRuleSet')
+const CoachDraft = require('./models/CoachDraft')
 const Project = require('./models/Project')
 const ManuscriptVersion = require('./models/ManuscriptVersion')
 const Message = require('./models/Message')
@@ -37,6 +38,7 @@ module.exports = {
   GapReport,
   TargetSource,
   TargetRuleSet,
+  CoachDraft,
   Project,
   ManuscriptVersion,
   Message,

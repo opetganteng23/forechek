@@ -350,7 +350,7 @@ async function main() {
     await hasText(P, 'Tersimpan')
     await sleep(600)
 
-    const tabs = [['Naskah', 'naskah', 'Tab Naskah (terisi, struktur terbaca)'], ['Versi', 'versi', 'Tab Versi'], ['Referensi', 'referensi', 'Tab Referensi'], ['Chat', 'chat', 'Tab Chat'], ['Target', 'target', 'Tab Target'], ['Kesiapan', 'kesiapan', 'Tab Kesiapan'], ['Kesenjangan', 'kesenjangan', 'Tab Kesenjangan'], ['Daftar periksa', 'daftar-periksa', 'Tab Daftar periksa'], ['Edit', 'edit', 'Tab Edit (usulan)'], ['Ekspor', 'ekspor', 'Tab Ekspor'], ['Indikator', 'indikator', 'Tab Indikator'], ['Pengaturan', 'pengaturan', 'Tab Pengaturan']]
+    const tabs = [['Naskah', 'naskah', 'Tab Naskah (terisi, struktur terbaca)'], ['Pandu', 'pandu', 'Tab Pandu'], ['Versi', 'versi', 'Tab Versi'], ['Referensi', 'referensi', 'Tab Referensi'], ['Chat', 'chat', 'Tab Chat'], ['Target', 'target', 'Tab Target'], ['Kesiapan', 'kesiapan', 'Tab Kesiapan'], ['Kesenjangan', 'kesenjangan', 'Tab Kesenjangan'], ['Daftar periksa', 'daftar-periksa', 'Tab Daftar periksa'], ['Edit', 'edit', 'Tab Edit (usulan)'], ['Ekspor', 'ekspor', 'Tab Ekspor'], ['Indikator', 'indikator', 'Tab Indikator'], ['Pengaturan', 'pengaturan', 'Tab Pengaturan']]
     for (const [label2, slug, desc] of tabs) {
       current = `workspace tab ${label2}`
       await P.evaluate((l) => [...document.querySelectorAll('[role=tab]')].find((b) => b.innerText.trim() === l)?.click(), label2)

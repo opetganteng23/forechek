@@ -13,8 +13,8 @@ cd "$ROOT" || exit 2
 PORT=${GATE_PORT:-3100}
 PORT2=${GATE_PORT2:-3101}
 DBPORT=${GATE_DB_PORT:-27099}
-E2E="admin superadmin trial hardening edits report references chat indicators webhook tahap9 tahap10"
-UI="ui_admin ui_main ui_chat ui_refs ui_report ui_edits ui_indicators tahap9-ui tahap10-ui"
+E2E="admin superadmin trial hardening edits report references chat indicators webhook tahap9 tahap10 tahap11"
+UI="ui_admin ui_main ui_chat ui_refs ui_report ui_edits ui_indicators tahap9-ui tahap10-ui tahap11-ui"
 
 RUN="$ROOT/.qa-out/gate/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN" || exit 2

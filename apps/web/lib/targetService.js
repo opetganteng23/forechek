@@ -1,11 +1,8 @@
 import { dbConnect, TargetSource, TargetRuleSet, newObjectId } from '@publication-prepare/db'
-import { AppError, checkQuota, effectivePlan } from '@publication-prepare/core'
 import { createTargetService } from '@publication-prepare/targets/src/service'
 import { parseTemplate } from '@publication-prepare/targets/src/run'
-import { recordUsage, loadAiConfig, createProviderFromEnv } from '@publication-prepare/ai'
 import { projects } from './projectsService'
-import { getQuota } from './planSettings'
-import { ledger, usageStore } from './chatService'
+import { assistant, quotaBilling } from './assistantAi'
 
 // Penyimpanan Mongoose untuk target dari berkas pengguna. Semua kueri difilter userId + projectId (kepemilikan).
 const isId = (v) => typeof v === 'string' && /^[0-9a-f]{24}$/i.test(v)
@@ -55,31 +52,6 @@ const ruleSets = {
   }
 }
 
-let provider
-function ai() {
-  try {
-    const cfg = loadAiConfig(process.env)
-    const model = cfg.models.report || cfg.models.chat
-    if (!model) return null
-    provider = provider || createProviderFromEnv(process.env)
-    return { provider, model }
-  } catch {
-    return null
-  }
-}
-
-// Kuota yang sama dengan Chat; setiap ekstraksi dihitung satu pesan.
-const billing = {
-  async preflight(userId, estimatedTokens) {
-    const u = await usageStore.getUser(userId)
-    const q = checkQuota({ plan: effectivePlan(u.subscription), usage: u.usage, limits: await getQuota(), estimatedTokens })
-    if (!q.allowed) throw new AppError('QUOTA_EXCEEDED', q.reason === 'messages' ? 'Kuota pesan bulan ini habis' : 'Kuota token bulan ini habis', { details: { reason: q.reason, limit: q.limit, provisional: true } })
-  },
-  async record({ userId, projectId, runId, status, usage, provider: name, model, errorCode }) {
-    await recordUsage({ ledger, usageStore, userId, projectId, messageId: runId, attempt: 1, requestId: String(runId), provider: name, model, status, usage, hasText: status === 'completed', errorCode, task: 'target' })
-  }
-}
-
 let service
 export async function targetService() {
   await dbConnect()
@@ -89,8 +61,8 @@ export async function targetService() {
       sources,
       ruleSets,
       projects: { get: async (userId, projectId) => (await svc.getProject(userId, projectId)).project },
-      ai,
-      billing,
+      ai: assistant,
+      billing: quotaBilling('target'),
       parseTemplate,
       newId: newObjectId
     })

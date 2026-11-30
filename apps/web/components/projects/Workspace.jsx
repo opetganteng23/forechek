@@ -19,6 +19,7 @@ import NextStepPanel from './NextStepPanel'
 import GapTab from './GapTab'
 import ChecklistTab from './ChecklistTab'
 import TargetTab from './TargetTab'
+import CoachTab from './CoachTab'
 
 const MAX_BYTES = 1_000_000
 const CONF = {
@@ -32,7 +33,7 @@ const KEY_LABEL = {
   acknowledgements: 'Ucapan terima kasih', declarations: 'Pernyataan', references: 'Referensi'
 }
 
-const TABS = [['naskah', 'Naskah'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['target', 'Target'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
+const TABS = [['naskah', 'Naskah'], ['pandu', 'Pandu'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['target', 'Target'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
 
 export default function Workspace({ projectId }) {
   const confirm = useConfirm()
@@ -322,6 +323,8 @@ export default function Workspace({ projectId }) {
       {chatMounted && <div className={tab === 'chat' ? '' : 'hidden'}><ChatTab projectId={projectId} /></div>}
 
       {tab === 'referensi' && <ReferencesTab projectId={projectId} />}
+
+      {tab === 'pandu' && <CoachTab projectId={projectId} revision={project.revision} dirty={dirty} archived={archived} onApplied={fetchProject} onGo={setTab} />}
 
       {tab === 'target' && <TargetTab projectId={projectId} project={project} onProjectChange={setProject} archived={archived} onChange={() => setProgressKey((k) => k + 1)} />}
 

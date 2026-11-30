@@ -12,6 +12,7 @@
   "dependencies": {
     "@publication-prepare/importer": "*",
     "@publication-prepare/targets": "*",
+    "@publication-prepare/coach": "*",
     "@publication-prepare/ai": "*",
     "@publication-prepare/checks": "*",
     "@publication-prepare/core": "*",
