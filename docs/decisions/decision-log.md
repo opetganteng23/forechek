@@ -401,3 +401,7 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 - Mermaid dirender di peramban pengguna dengan mode ketat; server hanya menyimpan sumber teks yang disaring dan hasil PNG lewat jalur unggah gambar biasa. Server tidak pernah menjalankan Mermaid.
 - draw.io diperlakukan sebagai XML tak tepercaya: aturan DTD dan entitas sama dengan DOCX; isi terkompresi ditolak.
 - Grafik dari CSV digambar deterministik dari angka di berkas, tanpa AI.
+
+### D17-06 - Perbaikan kinerja parser naskah (gerbang Tahap 10, putaran perbaikan 1)
+- Gerbang pertama Tahap 10 gagal pada tes lama "200.000 heading selesai < 1 dtk" (1,37 detik). Tes yang sama gagal tanpa perubahan Tahap 10 (1,41 detik): mesin berjalan dengan baterai dan lambat.
+- Tes tidak diubah. Parser dipercepat: saringan gabungan sebelum 12 pola judul, klasifikasi dihitung sekali per judul, jalur cepat untuk judul tanpa markup dan bagian kosong. Hasil 1,45 detik menjadi sekitar 0,55 detik; keluaran sama persis dengan versi lama pada 90.036 perbandingan (30.012 masukan acak dan dokumen repo, tiga petunjuk format).

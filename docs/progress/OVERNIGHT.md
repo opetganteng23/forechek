@@ -23,3 +23,5 @@ Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
 | 11-30 17:28 | 0 | Cabang baru dibuat, penjaga anti-tidur berjalan (PID 18588, batas 12 jam) | selesai |
 | 11-30 17:40 | 0 | Baca addendum dan kode, tulis rencana, D17, STATUS | selesai |
 | 11-30 17:44 | 10 | Kode, tes unit 17/17, e2e tahap10 42/42, UI 21/21, build dan lint lulus; commit, gerbang penuh dimulai | menunggu gerbang |
+| 11-30 18:10 | 10 | Gerbang 1 pada 9046d99: GAGAL 1 dari 27 (tes waktu parser 1,37 dtk; juga gagal tanpa perubahan Tahap 10) | putaran perbaikan 1 |
+| 11-30 18:18 | 10 | Parser dipercepat (D17-06), keluaran identik; manuscript 61/61; gerbang diulang | menunggu gerbang |

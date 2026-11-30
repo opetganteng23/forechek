@@ -41,7 +41,10 @@ const SECTION_RULES = [
   ['references', /^(?:references?\b|bibliograph|daftar pustaka|daftar rujukan|referensi|pustaka\b)/]
 ]
 
+// Jalur cepat: teks tanpa markup, tanpa spasi ganda atau spasi tepi, tidak perlu diubah (hasil sama dengan rangkaian di bawah).
+const NEEDS_STRIP = /[\\{}$*_`~]|[^\S ]| {2}|^ | $/
 function stripHeadingMarkup(text) {
+  if (!NEEDS_STRIP.test(text)) return text
   return text
     .replace(/\\[a-zA-Z@]+\*?(\[[^\]]*\])?/g, '')
     .replace(/[{}$*_`~]/g, '')
@@ -58,8 +61,11 @@ function normalizeHeading(raw) {
   return t.toLowerCase().replace(/[:.—-]+$/, '').trim()
 }
 
+// Saringan gabungan: sebagian besar judul tidak cocok dengan aturan mana pun, cukup diuji sekali (semua pola berjangkar ^).
+const ANY_SECTION = new RegExp(SECTION_RULES.map(([, re]) => `(?:${re.source})`).join('|'))
 function classifyHeading(raw) {
   const n = normalizeHeading(raw)
+  if (!ANY_SECTION.test(n)) return null
   for (const [key, re] of SECTION_RULES) if (re.test(n)) return key
   return null
 }
@@ -350,7 +356,8 @@ function parseManuscript(rawSource, formatHint) {
   const counts = new Map()
   for (const h of headings) {
     if (h.top) continue
-    if (classifyHeading(h.text)) counts.set(h.level, (counts.get(h.level) || 0) + 1)
+    h.key = classifyHeading(h.text)
+    if (h.key) counts.set(h.level, (counts.get(h.level) || 0) + 1)
   }
   let sectionLevel
   if (counts.size) sectionLevel = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]
@@ -382,11 +389,11 @@ function parseManuscript(rawSource, formatHint) {
       index: idx,
       level: h.level,
       heading: h.text,
-      key: isTop ? classifyHeading(h.text) : null,
+      key: isTop ? (h.key !== undefined ? h.key : classifyHeading(h.text)) : null,
       start: h.start,
       bodyStart: h.bodyStart,
       end,
-      words: isLatex ? wordsOfLatex(slice) : countWords(slice.replace(/```[\s\S]*?```/g, ' ')),
+      words: !/\S/.test(slice) ? 0 : isLatex ? wordsOfLatex(slice) : countWords(slice.includes('```') ? slice.replace(/```[\s\S]*?```/g, ' ') : slice),
       externalBib: Boolean(h.externalBib)
     }
   })
