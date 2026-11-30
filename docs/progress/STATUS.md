@@ -39,8 +39,8 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 | Tahap | Isi | Status |
 |---|---|---|
 | 9 | Impor Word, kesenjangan, daftar pustaka, langkah berikutnya, daftar periksa submit | LULUS pada commit ad22a6e lewat `bash scripts/qa/gate.sh` (25 tahap: unit 494, e2e 438, UI 173, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap9.md). Di-deploy ke produksi 2026-11-30 (di-merge ke main pada ce13e03; rilis 20261130-123409 dibangun dari main). O-17 dan O-20 ditutup; O-18, O-19, O-21 terbuka |
-| 10 | Target dari pedoman teks dan template LaTeX | DIKERJAKAN (cabang feature/tahap-10-14, D17-01) |
-| 11 | Pemandu penulisan per bagian | MENUNGGU gerbang Tahap 10 |
+| 10 | Target dari pedoman teks dan template LaTeX | LULUS pada b884f04 (27 tahap: unit 524, e2e 480, UI 194, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap10.md). Ekstraksi AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
+| 11 | Pemandu penulisan per bagian | DIKERJAKAN |
 | 12 | Gambar | MENUNGGU gerbang Tahap 11 |
 | 13 | Diagram Mermaid dan isi template LaTeX | MENUNGGU gerbang Tahap 12 |
 | 14 | Ekspor Word, draw.io, grafik dari CSV | MENUNGGU gerbang Tahap 13 |
