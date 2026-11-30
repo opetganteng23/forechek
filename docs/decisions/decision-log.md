@@ -413,3 +413,8 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 
 ### D17-08 - Mengisi template LaTeX (Tahap 13)
 - Preambul dan bagian depan template pengguna dipertahankan; abstrak, bagian, dan daftar pustaka CONTOH pada template selalu diganti (daftar pustaka contoh tidak pernah ikut, agar referensi karangan tidak terbawa). Daftar pustaka diarahkan ke `references.bib` terverifikasi. Hasil tidak dikompilasi.
+
+### D17-09 - Perbaikan P0: pola teks yang melambat polinomial (ditemukan saat Tahap 14)
+- Judul Markdown berisi banyak spasi membuat parser melambat secara kubik (2.000 spasi 1,6 detik; 25.000 spasi puluhan menit) dan membekukan proses server. Pola abstrak sebaris, konverter LaTeX, beberapa pola perintah LaTeX, dan penghapus komentar XML juga melambat. Pola parser dan abstrak sudah ada sejak tahap awal, sehingga **produksi (main) terdampak**: satu pengguna terdaftar dapat menghentikan layanan.
+- Pola diganti dengan versi linear atau berbatas. Keluaran sama persis pada lebih dari satu juta perbandingan; argumen perintah LaTeX di atas 500 sampai 1.000 karakter kini tidak dikenali. Tes pengunci: `packages/checks/test/redos.test.js`. Pada masukan 950 KB kasus terlambat 3,3 detik.
+- Server produksi TIDAK diubah (instruksi tugas). Penerapan menunggu pemilik.
