@@ -38,3 +38,5 @@ Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
 | 11-30 20:31 | 13 | Contoh diagram memakai garis tanpa mata panah; pemindai 0 temuan, unit 548/548, UI 18/18; gerbang diulang | menunggu gerbang |
 | 11-30 20:54 | 13 | Gerbang 2 pada 2132a11: LULUS 33 dari 33 (unit 548, e2e 545/545, UI 244/244, audit 0 masalah) | **Tahap 13 LULUS** |
 | 11-30 20:55 | 14 | Mulai | berjalan |
+| 11-30 21:19 | 14 | Temuan P0 sebelum Tahap 14 selesai: pola teks lambat (kubik) di parser yang juga ada di produksi; diperbaiki terpisah (D17-09, commit eca374b; cabang lokal hotfix/redos-teks dari main) | perlu diterapkan pemilik |
+| 11-30 21:19 | 14 | Kode, unit 562/562, e2e tahap14 17/17, UI 21/21. Word asli gagal dipakai memverifikasi (otomasi Word menggantung di mesin ini): TIDAK DIVERIFIKASI. Gerbang penuh dimulai | menunggu gerbang |

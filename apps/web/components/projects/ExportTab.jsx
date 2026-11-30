@@ -10,6 +10,30 @@ const ERR = {
 }
 const errText = (e) => ERR[e.details?.code] || ERR[e.code] || e.message
 
+// Ekspor Word: catatan konversi ditampilkan sebelum unduh.
+function WordExport({ projectId, revision }) {
+  const confirm = useConfirm()
+  const [info, setInfo] = useState(null)
+  useEffect(() => {
+    let alive = true
+    setInfo(null)
+    apiFetch(`/api/projects/${projectId}/export?format=json&type=docx`).then((d) => alive && setInfo(d)).catch(() => {})
+    return () => { alive = false }
+  }, [projectId, revision])
+  if (!info) return null
+  return (
+    <div className="card space-y-2 p-4" data-testid="word-export">
+      <h3 className="text-sm font-semibold text-ink">Dokumen Word (.docx)</h3>
+      <p className="text-xs text-ink-soft">Berisi naskah versi {info.versionNumber}, gambar proyek, dan daftar pustaka dari {info.references} referensi terverifikasi yang disitasi.</p>
+      <details className="text-xs text-ink-soft">
+        <summary className="cursor-pointer font-medium text-ink">Catatan konversi ({info.warnings.length})</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{info.warnings.map((w, i) => <li key={i} className="break-words">{w}</li>)}</ul>
+      </details>
+      <button type="button" className="btn-secondary btn-sm" data-testid="word-download" onClick={async () => { if (await confirm({ title: 'Unduh dokumen Word?', message: 'Dokumen dibuat dari naskah tersimpan. Periksa tata letak dan catatan konversi.', confirmText: 'Ya, unduh' })) window.location.assign(`/api/projects/${projectId}/export?type=docx`) }}>Unduh Word</button>
+    </div>
+  )
+}
+
 export default function ExportTab({ projectId, revision }) {
   const confirm = useConfirm()
   const [info, setInfo] = useState(null)
@@ -52,6 +76,7 @@ export default function ExportTab({ projectId, revision }) {
         </div>
       )}
       <Alert kind="error">{error}</Alert>
+      <WordExport projectId={projectId} revision={revision} />
       {!info && !error && <p className="text-sm text-ink-faint">Memeriksa paket...</p>}
       {info && (
         <>

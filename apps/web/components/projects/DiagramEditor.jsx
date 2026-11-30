@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { diagramProblem, MAX_DIAGRAM_CHARS } from '@publication-prepare/figures/src/diagram'
 import { inputClass } from '../auth/ui'
+import { apiUpload } from '../../lib/clientApi'
 
 // contoh memakai garis tanpa mata panah: teks yang tampil tidak boleh memuat tanda panah
 const SAMPLE = 'flowchart TD\n  A[Kumpulkan data] --- B[Bersihkan data]\n  B --- C[Latih model]\n  C --- D[Evaluasi]'
@@ -33,8 +34,9 @@ async function renderPng(source) {
   return { url: canvas.toDataURL('image/png'), blob }
 }
 
-export default function DiagramEditor({ source, onSource, disabled, onSave }) {
+export default function DiagramEditor({ projectId, source, onSource, disabled, onSave }) {
   const [preview, setPreview] = useState(null)
+  const [notes, setNotes] = useState([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -53,6 +55,23 @@ export default function DiagramEditor({ source, onSource, disabled, onSave }) {
       document.querySelectorAll('[id^="dfc-diagram-"], [id^="fc-diagram-"]').forEach((n) => n.remove())
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function importFile(input) {
+    const file = input.files?.[0]
+    if (!file) return
+    setBusy(true)
+    setNotes([])
+    try {
+      const d = await apiUpload(`/api/projects/${projectId}/figures/drawio`, file)
+      change(d.source)
+      setNotes(d.warnings)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+      input.value = ''
     }
   }
 
@@ -75,6 +94,11 @@ export default function DiagramEditor({ source, onSource, disabled, onSave }) {
           <button type="button" className="btn-secondary btn-sm" disabled={disabled || busy || !source.trim()} onClick={render} data-testid="diagram-render">{busy ? 'Merender...' : 'Pratinjau'}</button>
           <button type="button" className="btn-primary btn-sm" disabled={disabled || busy || !current} onClick={save} data-testid="diagram-save">Simpan sebagai gambar</button>
         </div>
+        <div>
+          <label htmlFor="drawio-file" className="block text-xs font-medium text-ink">Impor dari draw.io (.drawio, tanpa kompresi, maksimal 1 MB)</label>
+          <input id="drawio-file" type="file" accept=".drawio,.xml" className="block w-full text-sm" disabled={disabled || busy} onChange={(e) => importFile(e.target)} data-testid="drawio-file" />
+        </div>
+        {notes.map((n) => <p key={n} role="status" className="text-xs text-amber-800">{n}</p>)}
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {current && (
           // eslint-disable-next-line @next/next/no-img-element

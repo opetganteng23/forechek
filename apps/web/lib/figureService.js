@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { dbConnect, Figure } from '@publication-prepare/db'
 import { createFigureService } from '@publication-prepare/figures/src/service'
-import { processImage } from '@publication-prepare/figures/src/run'
+import { processImage, parseDrawio } from '@publication-prepare/figures/src/run'
 import { projects } from './projectsService'
 
 // Penyimpanan Mongoose untuk gambar. Semua kueri difilter userId + projectId (kepemilikan).
@@ -66,7 +66,8 @@ export async function figureService() {
           return { project, version: currentVersion ? { format: currentVersion.format, source: currentVersion.source } : null }
         }
       },
-      process: processImage
+      process: processImage,
+      parseDrawio
     })
   }
   return service

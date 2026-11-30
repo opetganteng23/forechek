@@ -4,5 +4,7 @@ module.exports = {
   ...require('./src/run'),
   ...require('./src/checks'),
   ...require('./src/diagram'),
+  ...require('./src/drawio'),
+  ...require('./src/chart'),
   ...require('./src/service')
 }

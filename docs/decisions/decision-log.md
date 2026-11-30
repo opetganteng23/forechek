@@ -418,3 +418,8 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 - Judul Markdown berisi banyak spasi membuat parser melambat secara kubik (2.000 spasi 1,6 detik; 25.000 spasi puluhan menit) dan membekukan proses server. Pola abstrak sebaris, konverter LaTeX, beberapa pola perintah LaTeX, dan penghapus komentar XML juga melambat. Pola parser dan abstrak sudah ada sejak tahap awal, sehingga **produksi (main) terdampak**: satu pengguna terdaftar dapat menghentikan layanan.
 - Pola diganti dengan versi linear atau berbatas. Keluaran sama persis pada lebih dari satu juta perbandingan; argumen perintah LaTeX di atas 500 sampai 1.000 karakter kini tidak dikenali. Tes pengunci: `packages/checks/test/redos.test.js`. Pada masukan 950 KB kasus terlambat 3,3 detik.
 - Server produksi TIDAK diubah (instruksi tugas). Penerapan menunggu pemilik.
+
+### D17-10 - Arah hubungan pada impor draw.io ditandai ujung lingkaran. PERLU DITINJAU pemilik
+- Aturan tampilan melarang karakter panah pada teks yang terlihat. Sintaks panah Mermaid memuatnya, dan sumber diagram hasil impor tampil di editor. Pemindai teks TIDAK dilonggarkan; impor draw.io menulis hubungan berarah sebagai `--o` (ujung lingkaran). Ekspor draw.io membaca `--o` maupun panah yang diketik pengguna sebagai hubungan berarah.
+- Pilihan lain bila pemilik mengizinkan panah pada sumber diagram: pakai panah biasa dengan satu pengecualian sempit pada pemindai.
+- Impor dibatasi 100 kotak dan 150 garis dan dipotong agar muat dalam batas diagram (5.000 karakter, 200 baris), dengan peringatan.

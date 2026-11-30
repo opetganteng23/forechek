@@ -28,4 +28,4 @@ function diagramProblem(source) {
   return hit ? `Tidak diizinkan: ${hit[1]}.` : null
 }
 
-module.exports = { diagramProblem, MAX_DIAGRAM_CHARS, DIAGRAM_TYPES: TYPES }
+module.exports = { diagramProblem, MAX_DIAGRAM_CHARS, MAX_DIAGRAM_LINES, DIAGRAM_TYPES: TYPES }

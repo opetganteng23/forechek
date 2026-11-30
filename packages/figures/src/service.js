@@ -2,6 +2,7 @@
 const { AppError } = require('@publication-prepare/core')
 const { checkFigures, snippet, fileName, fileStem } = require('./checks')
 const { diagramProblem } = require('./diagram')
+const { mermaidToDrawio } = require('./drawio')
 
 const MAX_FIGURES = 30
 const MAX_PROJECT_BYTES = 40 * 1024 * 1024
@@ -20,7 +21,7 @@ const clean = (v, max, field) => {
 
 // Layanan gambar. store selalu difilter userId + projectId: list (tanpa data), get(…, id, {data}), insert, update, remove,
 // usage(userId, projectId) -> {count, projectBytes, userBytes}. insert/update melempar {duplicate:true} bila stem bentrok.
-function createFigureService({ store, projects, process: processImage }) {
+function createFigureService({ store, projects, process: processImage, parseDrawio }) {
   async function owned(userId, projectId, { write = false } = {}) {
     const p = await projects.get(userId, projectId)
     if (write && p.project.status !== 'active') throw conflict('Paper diarsipkan. Pulihkan sebelum mengubah gambar.', 'ARCHIVED')
@@ -101,7 +102,21 @@ function createFigureService({ store, projects, process: processImage }) {
     return { data: f.data, mime: f.mime, fileName: fileName(f) }
   }
 
-  return { list, add, update, remove, file }
+  // Impor draw.io: hanya mengembalikan sumber diagram untuk ditinjau; tidak ada yang disimpan.
+  async function importDrawio(userId, projectId, bytes) {
+    await owned(userId, projectId, { write: true })
+    return parseDrawio(bytes)
+  }
+
+  async function drawio(userId, projectId, id) {
+    await owned(userId, projectId)
+    const f = await store.get(userId, projectId, id)
+    if (!f) throw notFound()
+    if (!f.diagramSource) throw bad('Gambar ini tidak dibuat dari diagram', 'NO_DIAGRAM')
+    return { ...mermaidToDrawio(f.diagramSource), fileName: `${fileStem(f.label)}.drawio` }
+  }
+
+  return { list, add, update, remove, file, importDrawio, drawio }
 }
 
 module.exports = { createFigureService, MAX_FIGURES, MAX_PROJECT_BYTES, MAX_USER_BYTES }

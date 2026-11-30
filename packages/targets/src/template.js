@@ -19,7 +19,7 @@ const reject = (code, message) => new AppError('VALIDATION_ERROR', message, { de
 function decode(name, data) {
   if (data.length > TEMPLATE_LIMITS.maxEntryBytes) throw reject('TEMPLATE_TOO_LARGE', 'Berkas template terlalu besar (maksimal 300 KB per berkas)')
   if (data.includes(0)) throw reject('TEMPLATE_BINARY', 'Template memuat berkas biner. Hanya teks .tex, .cls, .sty, dan .bst yang diterima.')
-  return { name, text: data.toString('utf8').replace(/^﻿/, '') }
+  return { name, text: data.toString('utf8').replace(/^\uFEFF/, '') }
 }
 
 function readTemplate(buffer, { filename = '' } = {}) {

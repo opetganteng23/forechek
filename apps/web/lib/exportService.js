@@ -1,6 +1,6 @@
 import { dbConnect, TargetSource } from '@publication-prepare/db'
 import { AppError } from '@publication-prepare/core'
-import { buildExportPackage, getOverleafProvider } from '@publication-prepare/export'
+import { buildExportPackage, buildDocx, getOverleafProvider } from '@publication-prepare/export'
 import { evaluateFreshness } from '@publication-prepare/venues'
 import { projects } from './projectsService'
 import { literature } from './literatureService'
@@ -12,6 +12,20 @@ import { fileName, snippet } from '@publication-prepare/figures/src/checks'
 export async function exportsService() {
   await dbConnect()
   return {
+    // Dokumen Word dari versi tersimpan; kepemilikan diperiksa getProject, hanya referensi terverifikasi.
+    async word({ userId, projectId }) {
+      const svc = await projects()
+      const ctx = await svc.getProject(userId, projectId)
+      const v = ctx.currentVersion
+      if (!v) throw new AppError('CONFLICT', 'Proyek belum memiliki naskah tersimpan', { details: { code: 'NO_MANUSCRIPT' } })
+      const out = buildDocx({
+        project: { title: ctx.project.title },
+        version: { number: v.number, format: v.format, source: v.source },
+        references: await (await literature()).listForExport(userId, projectId),
+        figures: (await figuresForExport(userId, projectId)).map((f) => ({ ...f, fileName: fileName(f) }))
+      })
+      return { ...out, versionNumber: v.number }
+    },
     async build({ userId, projectId, templateId = null }) {
       const svc = await projects()
       const ctx = await svc.getProject(userId, projectId)

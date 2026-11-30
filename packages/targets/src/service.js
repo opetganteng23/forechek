@@ -66,7 +66,7 @@ function createTargetService({ sources, ruleSets, projects, ai, billing, parseTe
   async function addGuideline(userId, projectId, { text, name } = {}) {
     await owned(userId, projectId, { write: true })
     if (typeof text !== 'string') throw bad('Teks pedoman wajib diisi')
-    const clean = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
     if (clean.trim().length < 40) throw bad('Teks pedoman terlalu pendek (minimal 40 karakter)', 'EMPTY')
     if (clean.length > MAX_GUIDELINE_CHARS) throw new AppError('PAYLOAD_TOO_LARGE', `Teks pedoman maksimal ${MAX_GUIDELINE_CHARS.toLocaleString('id-ID')} karakter`)
     await room(userId, projectId)

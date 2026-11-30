@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import DiagramEditor from './DiagramEditor'
+import ChartEditor from './ChartEditor'
 import { apiFetch, apiUpload } from '../../lib/clientApi'
 import { Alert, inputClass } from '../auth/ui'
 import { useConfirm } from '../providers/ConfirmProvider'
@@ -68,7 +69,12 @@ export default function FiguresTab({ projectId, revision, archived }) {
         <p className="text-xs text-ink-faint">PNG atau JPEG, maksimal 5 MB, paling banyak {data.limits.count} gambar. Data kamera dan metadata lain dibuang saat diunggah. SVG tidak diterima.</p>
       </div>
 
-      <DiagramEditor source={diagram} onSource={setDiagram} disabled={busy || archived} onSave={(file, source) => act(async () => {
+      <ChartEditor disabled={busy || archived} onSave={(file, altText) => act(async () => {
+        const d = await apiUpload(base, file)
+        await apiFetch(`${base}/${d.figure.id}`, { method: 'PATCH', body: { altText } })
+      }, 'Grafik disimpan sebagai gambar. Periksa teks alternatif dan lengkapi keterangannya.')} />
+
+      <DiagramEditor projectId={projectId} source={diagram} onSource={setDiagram} disabled={busy || archived} onSave={(file, source) => act(async () => {
         const d = await apiUpload(base, file)
         await apiFetch(`${base}/${d.figure.id}`, { method: 'PATCH', body: { diagramSource: source } })
       }, 'Diagram disimpan sebagai gambar. Lengkapi teks alternatif dan keterangannya.')} />
@@ -101,6 +107,19 @@ function Figure({ projectId, figure: f, busy, archived, onSave, onRemove, onDiag
   const [copied, setCopied] = useState('')
   const changed = v.label !== f.label || v.caption !== f.caption || v.altText !== f.altText
   const src = `/api/projects/${projectId}/figures/${f.id}/file`
+  async function downloadDrawio() {
+    setCopied('')
+    const res = await fetch(`/api/projects/${projectId}/figures/${f.id}/drawio`)
+    if (!res.ok) return setCopied((await res.json().catch(() => null))?.error?.message || 'Ekspor draw.io gagal.')
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement('a')
+    a.href = url
+    a.download = f.fileName.replace(/\.(png|jpg)$/, '.drawio')
+    a.click()
+    URL.revokeObjectURL(url)
+    const skipped = Number(res.headers.get('x-skipped-lines') || 0)
+    setCopied(skipped ? `Diunduh. ${skipped} baris diagram tidak dapat diubah ke draw.io.` : 'Diunduh.')
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(f.snippet)
@@ -136,6 +155,7 @@ function Figure({ projectId, figure: f, busy, archived, onSave, onRemove, onDiag
         <a className="btn-secondary btn-sm" href={src} download={f.fileName}>Unduh</a>
         <button type="button" className="btn-secondary btn-sm" disabled={busy || archived} onClick={onRemove} data-testid="figure-delete">Hapus</button>
         {f.diagramSource && <button type="button" className="btn-secondary btn-sm" onClick={onDiagram} data-testid="figure-diagram">Buka sumber diagram</button>}
+        {/^\s*(flowchart|graph)\b/m.test(f.diagramSource) && <button type="button" className="btn-secondary btn-sm" onClick={downloadDrawio} data-testid="figure-drawio">Unduh draw.io</button>}
         {copied && <span role="status" className="text-xs text-ink-faint">{copied}</span>}
       </div>
     </li>
