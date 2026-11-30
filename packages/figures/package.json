@@ -1,0 +1,13 @@
+{
+  "name": "@publication-prepare/figures",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@publication-prepare/core": "*",
+    "@publication-prepare/export": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

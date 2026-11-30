@@ -20,6 +20,7 @@ import GapTab from './GapTab'
 import ChecklistTab from './ChecklistTab'
 import TargetTab from './TargetTab'
 import CoachTab from './CoachTab'
+import FiguresTab from './FiguresTab'
 
 const MAX_BYTES = 1_000_000
 const CONF = {
@@ -33,7 +34,7 @@ const KEY_LABEL = {
   acknowledgements: 'Ucapan terima kasih', declarations: 'Pernyataan', references: 'Referensi'
 }
 
-const TABS = [['naskah', 'Naskah'], ['pandu', 'Pandu'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['target', 'Target'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
+const TABS = [['naskah', 'Naskah'], ['pandu', 'Pandu'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['gambar', 'Gambar'], ['chat', 'Chat'], ['target', 'Target'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
 
 export default function Workspace({ projectId }) {
   const confirm = useConfirm()
@@ -211,7 +212,7 @@ export default function Workspace({ projectId }) {
         actions={<Link href="/dashboard/projects" className="btn-secondary">Kembali ke daftar paper</Link>}
       />
 
-      <div className="mb-5 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-base-border text-sm" role="tablist" aria-label="Bagian paper">
+      <div className="mb-5 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-base-border text-sm sm:flex-wrap" role="tablist" aria-label="Bagian paper">
         {TABS.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); if (k === 'chat') setChatMounted(true) }} className={`-mb-px border-b-2 px-3.5 py-2.5 ${tab === k ? 'border-sky-600 font-medium text-ink' : 'border-transparent text-ink-faint hover:text-ink'}`}>
             {label}
@@ -325,6 +326,8 @@ export default function Workspace({ projectId }) {
       {tab === 'referensi' && <ReferencesTab projectId={projectId} />}
 
       {tab === 'pandu' && <CoachTab projectId={projectId} revision={project.revision} dirty={dirty} archived={archived} onApplied={fetchProject} onGo={setTab} />}
+
+      {tab === 'gambar' && <FiguresTab projectId={projectId} revision={project.revision} archived={archived} />}
 
       {tab === 'target' && <TargetTab projectId={projectId} project={project} onProjectChange={setProject} archived={archived} onChange={() => setProgressKey((k) => k + 1)} />}
 

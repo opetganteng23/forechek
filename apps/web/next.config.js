@@ -29,7 +29,8 @@ const nextConfig = {
     '@publication-prepare/manuscript',
     '@publication-prepare/importer',
     '@publication-prepare/targets',
-    '@publication-prepare/coach'
+    '@publication-prepare/coach',
+    '@publication-prepare/figures'
   ],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]

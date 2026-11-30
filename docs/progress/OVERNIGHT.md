@@ -30,3 +30,4 @@ Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
 | 11-30 18:59 | 11 | Kode, unit coach 10/10, e2e tahap11 27/27, UI 19/19, build lulus (2 pemeriksaan sempat gagal karena rancangan tes: teks tiruan ikut menjadi bahan jawaban); gerbang penuh dimulai | menunggu gerbang |
 | 11-30 19:25 | 11 | Gerbang pada 2474440: LULUS 29 dari 29 (unit 534, e2e 507/507, UI 213/213, audit 0 masalah). Perbaikan kecil sesudah gerbang: daftar kata bilangan (O-26), unit 10/10 | **Tahap 11 LULUS** |
 | 11-30 19:25 | 12 | Mulai (listrik tersambung) | berjalan |
+| 11-30 19:32 | 12 | Kode, unit figures 9/9, export 18/18, e2e tahap12 24/24, UI 13/13 (1 pemeriksaan sempat gagal: batas laju sama dengan batas 30 gambar, dinaikkan ke 40). Tab dibungkus di layar lebar. Gerbang penuh dimulai | menunggu gerbang |

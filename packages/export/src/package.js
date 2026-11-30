@@ -6,8 +6,9 @@ const { createZip } = require('./zip')
 
 // Paket ekspor (MTS 41.2 D): main.tex, references.bib, README.txt, manifest.json. Dibangun on-demand dan tidak
 // disimpan di server (tidak ada artefak yang perlu dilindungi/dibersihkan; unduhan hanya lewat sesi pemilik).
-// Gambar yang dirujuk TIDAK disertakan (belum ada penyimpanan berkas); dilaporkan sebagai peringatan.
-function buildExportPackage({ project, version, references, venue = null, freshness = null, now = new Date() }) {
+// Gambar milik proyek disertakan di figures/ (Tahap 12); rujukan gambar yang tidak diunggah dilaporkan sebagai peringatan.
+// figures: [{ fileName, label, caption, altText, mime, width, height, data, snippet }]
+function buildExportPackage({ project, version, references, venue = null, freshness = null, figures = [], now = new Date() }) {
   const warnings = []
   const bib = buildBibtex(references)
   const bibErrors = validateBibtex(bib.bib, bib.included)
@@ -34,11 +35,15 @@ function buildExportPackage({ project, version, references, venue = null, freshn
   if (missingKeys.length) warnings.push(`Sitasi \\cite berikut tidak ada di references.bib terverifikasi: ${missingKeys.join(', ')}.`)
   const placeholders = findPlaceholders(tex)
   if (placeholders.length) warnings.push(`${placeholders.length} placeholder belum terisi (mis. baris ${placeholders[0].line}); isi sebelum submit.`)
-  const images = imagesOf(version.source)
+  const included = new Set(figures.map((f) => f.fileName.toLowerCase()))
+  const images = imagesOf(version.source).filter((p) => !included.has(String(p).split(/[\\/]/).pop().toLowerCase()))
   if (images.length) warnings.push(`Gambar dirujuk tetapi TIDAK disertakan dalam paket: ${images.slice(0, 10).join(', ')}. Tambahkan manual.`)
   if (!venue) warnings.push('Venue belum dipilih: tidak ada pencocokan aturan venue; template yang dipakai generik.')
   else warnings.push(`Template venue tidak disertakan: tidak ada template resmi yang diverifikasi untuk ${venue.name}. Gunakan template resmi penerbit/konferensi lalu salin isi main.tex.`)
   if (venue && freshness && !freshness.trustworthy) warnings.push(`Aturan venue belum dapat dipercaya (${freshness.state}); jangan mengandalkan paket ini untuk kepatuhan format.`)
+
+  const noAlt = figures.filter((f) => !f.altText)
+  if (noAlt.length) warnings.push(`Teks alternatif belum diisi untuk: ${noAlt.map((f) => f.label).join(', ')}.`)
 
   const manifest = {
     generator: 'publication-prepare',
@@ -48,6 +53,7 @@ function buildExportPackage({ project, version, references, venue = null, freshn
     venue: venue ? { slug: venue.slug, version: venue.version, status: venue.status, verification: venue.verification } : null,
     references: { exported: bib.included.length, excluded: bib.excluded.length },
     placeholders: placeholders.length,
+    ...(figures.length ? { figures: figures.map((f) => ({ file: `figures/${f.fileName}`, label: f.label, caption: f.caption, altText: f.altText, width: f.width, height: f.height })) } : {}),
     warnings
   }
   const readme = [
@@ -59,6 +65,7 @@ function buildExportPackage({ project, version, references, venue = null, freshn
     '- main.tex          naskah dalam LaTeX',
     '- references.bib    HANYA referensi yang terverifikasi (tanpa bidang tebakan)',
     '- manifest.json     metadata versi, venue, dan peringatan',
+    ...(figures.length ? ['- figures/          gambar proyek (PNG dan JPEG)', '- figures.tex       potongan LaTeX tiap gambar; salin ke main.tex dan tambahkan \\usepackage{graphicx}'] : []),
     '',
     'Cara membuka/kompilasi:',
     '- Lokal: pdflatex main && bibtex main && pdflatex main && pdflatex main',
@@ -75,6 +82,7 @@ function buildExportPackage({ project, version, references, venue = null, freshn
     { name: 'README.txt', data: readme },
     { name: 'manifest.json', data: `${JSON.stringify(manifest, null, 2)}\n` }
   ]
+  if (figures.length) files.push({ name: 'figures.tex', data: `${figures.map((f) => f.snippet).join('\n\n')}\n` }, ...figures.map((f) => ({ name: `figures/${f.fileName}`, data: f.data })))
   return { zip: createZip(files, now), files, manifest, warnings }
 }
 

@@ -10,6 +10,7 @@ forechek.ailo.ai.id {
 
 	@impor path_regexp ^/api/projects/[^/]+/import$
 	@chat path_regexp ^/api/projects/[^/]+/chat$
+	@gambar path_regexp ^/api/projects/[^/]+/figures$
 
 	# `route` menjaga urutan penulisan: rute khusus harus diperiksa sebelum /api/* yang umum.
 	route {
@@ -37,6 +38,19 @@ forechek.ailo.ai.id {
 				transport http {
 					read_timeout 360s
 					write_timeout 360s
+				}
+			}
+		}
+
+		# Unggah gambar: biner sampai 5 MB
+		handle @gambar {
+			request_body {
+				max_size 6MiB
+			}
+			reverse_proxy 172.19.0.1:5021 {
+				header_down -Strict-Transport-Security
+				transport http {
+					read_timeout 60s
 				}
 			}
 		}
