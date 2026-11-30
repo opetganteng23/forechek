@@ -54,6 +54,13 @@ export default function GapTab({ projectId, revision, onGo }) {
       {r && (
         <>
           <Alert kind="info">{r.label} Aturan yang dipakai: {r.rulesLabel}. Versi naskah {report.versionNumber}.{report.stale ? ' Naskah sudah berubah, periksa ulang.' : ''}</Alert>
+          {r.confirmedRules && (
+            <div className="card p-4 text-sm" data-testid="gap-rules">
+              <p className="font-semibold text-ink">Berdasarkan aturan yang Anda konfirmasi</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">{r.confirmedRules.map((x) => <li key={x.id} className="break-words">{x.text}</li>)}</ul>
+              <p className="mt-2 text-xs text-ink-faint">Aturan di luar bagian, abstrak, kata kunci, dan jumlah kata diperiksa di tab Kesiapan atau perlu Anda periksa sendiri.</p>
+            </div>
+          )}
           {GROUPS.map(([g, title]) => {
             const items = r.items.filter((i) => i.group === g)
             if (!items.length) return null

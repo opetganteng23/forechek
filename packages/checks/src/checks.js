@@ -57,17 +57,23 @@ function runChecks({ source, parse, references = [], venue = null, now = new Dat
   const venueNote = venue ? '' : ' (pilih venue untuk aturan spesifik)'
 
   // 1. Struktur dan kelengkapan bagian
-  const required = venue ? venue.format.requiredSections : BASE_REQUIRED
+  // Target dari berkas pengguna tanpa aturan bagian terkonfirmasi memakai aturan umum (dan dinyatakan demikian).
+  const generalSections = !venue || Boolean(venue.custom && !venue.format.requiredSections.length && !(venue.sectionNames || []).length)
+  const required = generalSections ? BASE_REQUIRED : venue.format.requiredSections
   const missing = required.filter((k) => !hasSection(sections, k) && !(k === 'abstract' && INLINE_ABSTRACT.test(source)))
+  const headingText = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ')
+  const extraNames = (venue && venue.sectionNames) || []
+  for (const name of extraNames) if (!sections.some((s) => headingText(s.heading).includes(headingText(name)))) missing.push(name)
+  const generalNote = venue && generalSections ? ' (aturan umum: belum ada aturan bagian yang dikonfirmasi)' : ''
   out.push(
     result(
       'structure.required_sections',
       'structure',
       'Bagian wajib',
       missing.length ? 'fail' : 'pass',
-      missing.length ? `Bagian wajib belum terdeteksi: ${missing.join(', ')}.${venue ? '' : ' (aturan umum; pilih venue untuk aturan spesifik)'}` : `Semua bagian wajib terdeteksi (${required.join(', ')}).`,
+      missing.length ? `Bagian wajib belum terdeteksi: ${missing.join(', ')}.${venue ? generalNote : ' (aturan umum; pilih venue untuk aturan spesifik)'}` : `Semua bagian wajib terdeteksi (${required.concat(extraNames).join(', ')}).${generalNote}`,
       sections.slice(0, 20).map((s) => ev(source, s.start, s.bodyStart, { section: s.heading })),
-      { critical: missing.length > 0 && Boolean(venue), rule: venue ? `venue:${venue.slug}` : 'umum' }
+      { critical: missing.length > 0 && !generalSections, rule: generalSections ? 'umum' : `venue:${venue.slug}` }
     )
   )
   const recommended = venue ? (venue.format.recommendedSections || []).filter((k) => !hasSection(sections, k)) : []
@@ -220,6 +226,14 @@ function runChecks({ source, parse, references = [], venue = null, now = new Dat
     out.push(result('declarations.required', 'declarations', 'Deklarasi wajib venue', missingDecl.length ? 'fail' : 'pass', missingDecl.length ? `Deklarasi wajib belum ditemukan: ${missingDecl.map((d) => DECL_LABEL[d]).join(', ')}.` : 'Semua deklarasi wajib ditemukan (pencarian kata kunci).', found, { critical: missingDecl.length > 0, limitation: 'pencarian kata kunci; isi deklarasi tidak dinilai' }))
   }
 
+  // Target dari berkas pengguna bukan venue: istilah pada label dan penjelasan disesuaikan.
+  if (venue && venue.custom) {
+    const word = (t) => t.replace(/\bvenue\b/g, 'target Anda').replace(/\bVenue\b/g, 'Target Anda')
+    for (const r of out) {
+      r.label = word(r.label)
+      if (r.checkId !== 'structure.title') r.detail = word(r.detail)
+    }
+  }
   return out
 }
 

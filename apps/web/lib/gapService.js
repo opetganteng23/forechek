@@ -9,6 +9,7 @@ const KEEP = 10
 export async function computeGap(userId, project, version) {
   const rules = await rulesForProject(project, userId)
   const result = analyzeGaps({ source: version.source, parse: version.parse, rules: rules.profile })
+  if (rules.profile && rules.profile.custom) result.confirmedRules = rules.profile.confirmedRules
   return { result, rulesKey: rules.key }
 }
 

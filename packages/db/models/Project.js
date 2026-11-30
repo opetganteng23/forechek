@@ -9,6 +9,7 @@ const ProjectSchema = new mongoose.Schema(
     language: { type: String, enum: ['indonesia', 'english'], default: 'indonesia' },
     publicationType: { type: String, enum: ['conference', 'journal', 'unspecified'], default: 'unspecified' },
     venueSlug: { type: String, default: null },
+    targetMode: { type: String, enum: ['venue', 'custom'], default: 'venue' }, // sumber aturan: venue bawaan atau berkas pengguna (Tahap 10)
     indicatorsEnabled: { type: Boolean, default: false }, // indikator kemiripan/gaya (Tahap 8) opsional per proyek, default mati
     status: { type: String, enum: ['active', 'archived', 'deletion_pending'], default: 'active' },
     currentVersionId: { type: mongoose.Schema.Types.ObjectId, default: null },

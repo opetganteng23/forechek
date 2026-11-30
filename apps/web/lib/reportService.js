@@ -7,6 +7,7 @@ import { recordUsage, loadAiConfig, createProviderFromEnv } from '@publication-p
 import { projects } from './projectsService'
 import { literature } from './literatureService'
 import { getVenue } from './venueService'
+import { customTarget } from './targetRules'
 import { ledger, usageStore } from './chatService'
 
 // Penyimpanan Mongoose untuk laporan kesiapan. Semua pembacaan difilter userId + projectId (kepemilikan).
@@ -38,7 +39,8 @@ const source = {
     try {
       const { project, currentVersion } = await svc.getProject(userId, projectId)
       return {
-        project: { venueSlug: project.venueSlug || null },
+        project: { venueSlug: project.venueSlug || null, targetMode: project.targetMode || 'venue' },
+        custom: await customTarget(project, userId),
         version: currentVersion ? { id: String(currentVersion._id), number: currentVersion.number, source: currentVersion.source, parse: currentVersion.parse } : null
       }
     } catch (err) {

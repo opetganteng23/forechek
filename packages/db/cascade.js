@@ -16,6 +16,8 @@ const KumCalculation = require('./models/KumCalculation')
 const User = require('./models/User')
 const ImportSession = require('./models/ImportSession')
 const GapReport = require('./models/GapReport')
+const TargetSource = require('./models/TargetSource')
+const TargetRuleSet = require('./models/TargetRuleSet')
 
 // Data turunan sebuah proyek (tanpa dokumen Project dan versi naskah).
 async function deleteProjectData(userId, projectId) {
@@ -27,7 +29,9 @@ async function deleteProjectData(userId, projectId) {
     ReadinessReport.deleteMany({ userId, projectId }),
     EditProposal.deleteMany({ userId, projectId }),
     ImportSession.deleteMany({ userId, projectId }),
-    GapReport.deleteMany({ userId, projectId })
+    GapReport.deleteMany({ userId, projectId }),
+    TargetSource.deleteMany({ userId, projectId }),
+    TargetRuleSet.deleteMany({ userId, projectId })
   ])
 }
 
@@ -41,7 +45,7 @@ async function deleteProjectCompletely(userId, projectId) {
 
 // Seluruh koleksi yang menyimpan data pengguna dengan kunci userId (disapu per pengguna, bukan per proyek, agar data yatim
 // akibat pekerjaan yang masih berjalan ikut terhapus). UsageLedger dan Payment sengaja tidak termasuk.
-const USER_SCOPED = [Message, Reference, ReferenceCandidate, AiUsageLog, ReadinessReport, EditProposal, ManuscriptVersion, Project, Manuscript, Analysis, KumCalculation, ImportSession, GapReport]
+const USER_SCOPED = [Message, Reference, ReferenceCandidate, AiUsageLog, ReadinessReport, EditProposal, ManuscriptVersion, Project, Manuscript, Analysis, KumCalculation, ImportSession, GapReport, TargetSource, TargetRuleSet]
 
 // Hapus akun (QA-09). Urutan: (1) nonaktifkan akun dan cabut sesi lebih dulu sehingga tidak ada permintaan baru yang lolos,
 // (2) sapu semua koleksi per userId, (3) hapus pengguna, (4) sapu lagi untuk pekerjaan latar (chat/laporan) yang selesai

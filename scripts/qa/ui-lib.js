@@ -33,6 +33,21 @@ async function clickText(p, sel, text) {
 const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(OUT, name), ...opts })
 
+// Tangkapan 1440x900 dan 390x844 ke folder bernama; mengembalikan daftar halaman yang meluap ke samping.
+async function shoot(p, folder, name) {
+  const dir = path.join(OUT, '..', folder)
+  fs.mkdirSync(dir, { recursive: true })
+  const over = []
+  for (const [label, size] of [['1440x900', { width: 1440, height: 900 }], ['390x844', { width: 390, height: 844 }]]) {
+    await p.setViewport(size); await sleep(400)
+    await p.screenshot({ path: path.join(dir, `${name}-${label}.png`) })
+    const px = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    if (px > 1) over.push(`${name}@${label}: ${px}px`)
+  }
+  await p.setViewport({ width: 1280, height: 900 })
+  return over
+}
+
 async function register(db, { name, email, password = PASSWORD, ip }) {
   await fetch(BASE + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify({ name, email, password }) })
   await db.collection('users').updateOne({ email }, { $set: { emailVerified: true } })
@@ -69,4 +84,4 @@ function run(main) {
   })().catch((e) => { console.error('FATAL', e.message); process.exit(1) })
 }
 
-module.exports = { root, BASE, MONGO, PASSWORD, ObjectId, sleep, rec, body, waitText, autoConfirm, clickText, noOverflow, shot, register, login, run }
+module.exports = { root, BASE, MONGO, PASSWORD, ObjectId, sleep, rec, body, waitText, autoConfirm, clickText, noOverflow, shot, shoot, register, login, run }

@@ -18,6 +18,7 @@ import ImportPanel from './ImportPanel'
 import NextStepPanel from './NextStepPanel'
 import GapTab from './GapTab'
 import ChecklistTab from './ChecklistTab'
+import TargetTab from './TargetTab'
 
 const MAX_BYTES = 1_000_000
 const CONF = {
@@ -31,7 +32,7 @@ const KEY_LABEL = {
   acknowledgements: 'Ucapan terima kasih', declarations: 'Pernyataan', references: 'Referensi'
 }
 
-const TABS = [['naskah', 'Naskah'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
+const TABS = [['naskah', 'Naskah'], ['versi', 'Versi'], ['referensi', 'Referensi'], ['chat', 'Chat'], ['target', 'Target'], ['kesiapan', 'Kesiapan'], ['kesenjangan', 'Kesenjangan'], ['usulan', 'Edit'], ['ekspor', 'Ekspor'], ['daftar', 'Daftar periksa'], ['indikator', 'Indikator'], ['info', 'Pengaturan']]
 
 export default function Workspace({ projectId }) {
   const confirm = useConfirm()
@@ -217,7 +218,7 @@ export default function Workspace({ projectId }) {
         ))}
       </div>
 
-      {!archived && <NextStepPanel projectId={projectId} refreshKey={`${project.revision}-${project.venueSlug}-${progressKey}-${tab}`} archived={archived} onGo={(t) => { setTab(t); if (t === 'chat') setChatMounted(true) }} />}
+      {!archived && <NextStepPanel projectId={projectId} refreshKey={`${project.revision}-${project.venueSlug}-${project.targetMode}-${progressKey}-${tab}`} archived={archived} onGo={(t) => { setTab(t); if (t === 'chat') setChatMounted(true) }} />}
 
       {tab === 'naskah' && (
         <section>
@@ -322,7 +323,9 @@ export default function Workspace({ projectId }) {
 
       {tab === 'referensi' && <ReferencesTab projectId={projectId} />}
 
-      {tab === 'kesiapan' && <ReportTab projectId={projectId} project={project} onProjectChange={setProject} />}
+      {tab === 'target' && <TargetTab projectId={projectId} project={project} onProjectChange={setProject} archived={archived} onChange={() => setProgressKey((k) => k + 1)} />}
+
+      {tab === 'kesiapan' && <ReportTab projectId={projectId} project={project} onProjectChange={setProject} onGo={setTab} />}
 
       {tab === 'kesenjangan' && <GapTab projectId={projectId} revision={project.revision} onGo={setTab} />}
 

@@ -70,6 +70,7 @@ function validateProjectInput(input, { partial = false } = {}) {
   if (!partial || has('fieldOfStudy')) out.fieldOfStudy = optionalText(input.fieldOfStudy, 'fieldOfStudy', 120)
   if (!partial || has('venueSlug')) out.venueSlug = validateVenueSlug(input.venueSlug)
   if (!partial || has('retentionDays')) out.retentionDays = validateRetentionDays(input.retentionDays)
+  if (has('targetMode')) out.targetMode = validateEnum(input.targetMode, ['venue', 'custom'], 'targetMode')
   if (has('indicatorsEnabled')) out.indicatorsEnabled = validateBool(input.indicatorsEnabled, 'indicatorsEnabled')
   return out
 }

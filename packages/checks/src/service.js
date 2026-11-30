@@ -21,8 +21,10 @@ function createReportService({ reports, source, refs, venues, ai, billing, now =
     if (active && now() - new Date(active.createdAt) < STALE_MS) throw new AppError('REQUEST_IN_PROGRESS', 'Laporan sebelumnya masih diproses', { details: { reportId: active.id } })
     if (active) await reports.update(active.id, { status: 'failed', errorCode: 'STALE', finishedAt: now() })
 
-    const slug = ctx.project.venueSlug || null
-    const venue = slug ? await venues.get(slug) : null
+    if (ctx.project.targetMode === 'custom' && !ctx.custom) throw new AppError('CONFLICT', 'Belum ada aturan target yang dikonfirmasi. Konfirmasi aturan di tab Target atau pilih venue bawaan.', { details: { code: 'NO_CONFIRMED_RULES' } })
+    // ctx.custom: profil dari aturan yang dikonfirmasi pengguna (mengalahkan venue bawaan)
+    const slug = ctx.custom ? null : ctx.project.venueSlug || null
+    const venue = ctx.custom || (slug ? await venues.get(slug) : null)
     if (slug && !venue) throw new AppError('VALIDATION_ERROR', 'Venue proyek tidak dikenal. Pilih venue yang tersedia.', { details: { code: 'VENUE_UNKNOWN' } })
     if (billing) await billing.preflight(userId, ESTIMATED_TOKENS) // QUOTA_EXCEEDED dilempar bila habis (hanya relevan bila AI dipakai)
 

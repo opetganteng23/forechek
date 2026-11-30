@@ -27,6 +27,7 @@ const REASON = {
 const ERR = {
   NO_MANUSCRIPT: 'Proyek belum memiliki naskah tersimpan. Simpan naskah di tab Naskah dulu.',
   VENUE_UNKNOWN: 'Venue proyek tidak dikenal. Pilih venue dari daftar.',
+  NO_CONFIRMED_RULES: 'Belum ada aturan target yang dikonfirmasi. Konfirmasi aturan di tab Target atau pilih venue bawaan.',
   QUOTA_EXCEEDED: 'Kuota pemakaian AI bulan ini habis (batas sementara).',
   REQUEST_IN_PROGRESS: 'Laporan sebelumnya masih diproses. Tunggu sebentar.',
   RATE_LIMITED: 'Terlalu banyak permintaan. Tunggu sebentar.'
@@ -72,7 +73,7 @@ function Overall({ o }) {
   )
 }
 
-export default function ReportTab({ projectId, project, onProjectChange }) {
+export default function ReportTab({ projectId, project, onProjectChange, onGo }) {
   const confirm = useConfirm()
   const [venues, setVenues] = useState(null)
   const [reports, setReports] = useState([])
@@ -166,6 +167,14 @@ export default function ReportTab({ projectId, project, onProjectChange }) {
       </p>
       <Alert kind={notice.kind}>{notice.text}</Alert>
 
+      {project.targetMode === 'custom' ? (
+        <div className="rounded-xl border border-base-border p-4" data-testid="report-custom-target">
+          <p className="text-sm font-semibold text-ink">Target: berkas Anda</p>
+          <p className="mt-1 text-xs text-ink-soft">Pemeriksaan berdasarkan aturan yang Anda konfirmasi. Label "siap" tidak diberikan karena aturan itu tidak diverifikasi Forechek.</p>
+          <button type="button" className="mt-2 text-xs underline" onClick={() => onGo('target')}>Atur target</button>
+          <div><button onClick={runReport} disabled={running} className="btn-primary mt-4">{running ? 'Memeriksa...' : 'Jalankan pemeriksaan kesiapan'}</button></div>
+        </div>
+      ) : (
       <div className="rounded-xl border border-base-border p-4">
         <label htmlFor="venue-select" className="block text-sm font-semibold text-ink">Venue target</label>
         <select id="venue-select" value={project.venueSlug || ''} onChange={(e) => chooseVenue(e.target.value)} className="mt-2 w-full rounded-lg border border-base-border bg-base px-2 py-1.5 text-sm">
@@ -188,15 +197,23 @@ export default function ReportTab({ projectId, project, onProjectChange }) {
         <button onClick={runReport} disabled={running} className="btn-primary mt-4">
           {running ? 'Memeriksa...' : 'Jalankan pemeriksaan kesiapan'}
         </button>
+        <button type="button" className="ml-3 text-xs underline" onClick={() => onGo('target')}>Pakai pedoman atau template Anda sendiri</button>
       </div>
+      )}
 
       {running && <p className="text-sm text-ink-soft" aria-live="polite">Laporan diproses di server. Halaman ini memantau hasilnya.</p>}
 
       {result && (
         <div className="space-y-5" aria-live="polite">
           <Overall o={result.overall} />
+          {result.venue?.custom && (
+            <details className="rounded-xl border border-base-border p-3 text-xs text-ink-soft" data-testid="report-rules">
+              <summary className="cursor-pointer font-medium text-ink">Aturan yang Anda konfirmasi ({result.venue.rules.length})</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-5">{result.venue.rules.map((x) => <li key={x.id} className="break-words">{x.text}</li>)}</ul>
+            </details>
+          )}
           <p className="text-xs text-ink-faint">
-            Naskah versi {current.versionNumber}. Venue: {result.venue ? `${result.venue.slug} v${result.venue.version}` : 'tanpa venue'}. Rubrik {result.versions.rubric}, prompt {result.versions.prompt}, pemeriksaan {result.versions.checks}. Penilai AI: {result.model ? `${result.model.provider} (${result.model.id})` : 'tidak dipakai'}.
+            Naskah versi {current.versionNumber}. {result.venue?.custom ? `Target: berdasarkan aturan yang Anda konfirmasi (versi ${result.venue.version})` : `Venue: ${result.venue ? `${result.venue.slug} v${result.venue.version}` : 'tanpa venue'}`}. Rubrik {result.versions.rubric}, prompt {result.versions.prompt}, pemeriksaan {result.versions.checks}. Penilai AI: {result.model ? `${result.model.provider} (${result.model.id})` : 'tidak dipakai'}.
             {result.model && result.model.provider === 'fake' && <span className="ml-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-amber-900">Penilai palsu (uji), bukan Claude</span>}
           </p>
 
@@ -255,7 +272,7 @@ export default function ReportTab({ projectId, project, onProjectChange }) {
           {reports.map((r) => (
             <li key={r.id}>
               <button onClick={() => { clearTimeout(timer.current); setRunning(false); open(r.id).catch((e) => setNotice({ kind: 'error', text: errText(e) })) }} className="w-full rounded-xl border border-base-border px-3 py-2 text-left text-xs hover:bg-base-soft">
-                {when(r.createdAt)} · naskah v{r.versionNumber} · {r.venueSlug || 'tanpa venue'} · {r.status}{r.result && r.result.overall && r.result.overall.band ? ` · ${BAND[r.result.overall.band]} (${r.result.overall.score})` : ''}
+                {when(r.createdAt)} · naskah v{r.versionNumber} · {r.venueSlug === 'custom-target' ? `target Anda v${r.venueVersion}` : r.venueSlug || 'tanpa venue'} · {r.status}{r.result && r.result.overall && r.result.overall.band ? ` · ${BAND[r.result.overall.band]} (${r.result.overall.score})` : ''}
               </button>
             </li>
           ))}

@@ -18,6 +18,7 @@ async function buildReport({ source, parse, references = [], venue = null, fresh
     'Batas halaman hanya estimasi tanpa PDF kompilasi.'
   ]
   if (!venue) limitations.push('Venue belum dipilih: aturan venue tidak diterapkan.')
+  else if (venue.custom) limitations.push(`Laporan ini berdasarkan aturan yang Anda konfirmasi (versi ${venue.version}). Forechek tidak memeriksa apakah aturan itu sama dengan ketentuan penerbit.`)
   else if (freshness && !freshness.trustworthy) limitations.push(`Aturan venue belum dapat dipercaya (${freshness.state}): ${freshness.reasons.join(' ')}`)
   if (assessment.injectionSuspected) limitations.push('Naskah memuat teks yang menyerupai instruksi kepada penilai AI. Teks itu diperlakukan sebagai data; tinjau skor dengan hati-hati.')
   if (assessment.criteria.some((c) => c.truncated)) limitations.push('Sebagian bagian naskah dipotong pada 6.000 karakter pertama saat dinilai model; bukti hanya diterima dari bagian yang dilihat model.')
@@ -30,7 +31,7 @@ async function buildReport({ source, parse, references = [], venue = null, fresh
     overall,
     limitations,
     versions: { checks: THRESHOLDS.version, rubric: RUBRIC_VERSION, prompt: PROMPT_VERSION, formula: FORMULA.version },
-    venue: venue ? { slug: venue.slug, version: venue.version, status: venue.status, verification: venue.verification, checkedAt: venue.checkedAt, freshness } : null,
+    venue: venue ? { slug: venue.slug, version: venue.version, status: venue.status, verification: venue.verification, checkedAt: venue.checkedAt, freshness, ...(venue.custom ? { custom: true, rules: venue.confirmedRules } : {}) } : null,
     model: provider ? { provider: provider.name, id: model } : null,
     generatedAt: now.toISOString()
   }

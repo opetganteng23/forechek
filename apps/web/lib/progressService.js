@@ -4,7 +4,7 @@ import { CHECKLIST, CHECKLIST_IDS, BOARD_STATUSES, BOARD_KEY_RE, buildBoard, com
 import { projects } from './projectsService'
 import { literature } from './literatureService'
 import { computeGap } from './gapService'
-import { hasTarget } from './targetRules'
+import { hasTarget, customTarget } from './targetRules'
 
 const MAX_BOARD_KEYS = 60
 // Id butir memuat titik ("section.methodology"); titik tidak boleh menjadi nama bidang MongoDB.
@@ -30,7 +30,9 @@ export async function getProgress(userId, projectId) {
   const references = { total: refs.length, verified: refs.filter((r) => r.verificationStatus === 'verified').length }
   const target = await hasTarget(project, userId)
   const nextStep = computeNextStep({ hasManuscript: Boolean(currentVersion), hasTarget: target, board, references, bibliographyCount, reportCurrent, checklist })
-  return { nextStep, board, references, checklist: CHECKLIST.map((c) => ({ ...c, done: Boolean(checklist[c.id]) })) }
+  const custom = await customTarget(project, userId)
+  const targetRules = custom ? custom.profile.confirmedRules : []
+  return { nextStep, board, references, targetRules, checklist: CHECKLIST.map((c) => ({ ...c, done: Boolean(checklist[c.id]) })) }
 }
 
 // Perubahan hanya pada kunci yang dikenal; penulisan per kunci sehingga dua perubahan tidak saling menimpa.

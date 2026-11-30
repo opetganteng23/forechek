@@ -57,7 +57,7 @@ function computeReadiness({ criteria, checks, freshness }) {
   }
   if (!freshness || !freshness.trustworthy) {
     const capped = capBand(band, 'revisi_minor')
-    if (capped !== band) reasons.push(!freshness ? 'Label "siap" tidak diberikan: venue belum dipilih.' : `Label "siap" tidak diberikan: aturan venue belum dapat dipercaya (${freshness.state}).`)
+    if (capped !== band) reasons.push(!freshness ? 'Label "siap" tidak diberikan: venue belum dipilih.' : freshness.state === 'user_confirmed' ? 'Label "siap" tidak diberikan: target berasal dari berkas Anda dan tidak diverifikasi Forechek.' : `Label "siap" tidak diberikan: aturan venue belum dapat dipercaya (${freshness.state}).`)
     band = capped
   }
   if (coverage < 1) reasons.push(`${criteria.length - assessed.length} kriteria tidak dinilai; skor hanya mencerminkan ${Math.round(coverage * 100)}% bobot.`)

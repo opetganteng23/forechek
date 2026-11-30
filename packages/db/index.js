@@ -5,6 +5,8 @@ const User = require('./models/User')
 const Setting = require('./models/Setting')
 const ImportSession = require('./models/ImportSession')
 const GapReport = require('./models/GapReport')
+const TargetSource = require('./models/TargetSource')
+const TargetRuleSet = require('./models/TargetRuleSet')
 const Project = require('./models/Project')
 const ManuscriptVersion = require('./models/ManuscriptVersion')
 const Message = require('./models/Message')
@@ -33,6 +35,8 @@ module.exports = {
   Setting,
   ImportSession,
   GapReport,
+  TargetSource,
+  TargetRuleSet,
   Project,
   ManuscriptVersion,
   Message,

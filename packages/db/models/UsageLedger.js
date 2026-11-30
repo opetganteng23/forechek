@@ -9,7 +9,7 @@ const UsageLedgerSchema = new mongoose.Schema(
     messageId: { type: mongoose.Schema.Types.ObjectId, ref: 'Message', required: true },
     attempt: { type: Number, default: 1 },
     requestId: { type: String },
-    task: { type: String, enum: ['chat', 'report'], default: 'chat' },
+    task: { type: String, enum: ['chat', 'report', 'target'], default: 'chat' },
     provider: String,
     model: String,
     status: { type: String, enum: ['completed', 'failed', 'cancelled'], required: true },

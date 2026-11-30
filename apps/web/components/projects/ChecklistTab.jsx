@@ -6,12 +6,15 @@ import { ErrorState, ListSkeleton } from '../ui'
 // Daftar periksa submit: butir dicentang sendiri oleh pengguna dan tersimpan per paper. Bukan pernyataan kepatuhan.
 export default function ChecklistTab({ projectId, archived, onChange }) {
   const [items, setItems] = useState(null)
+  const [rules, setRules] = useState([])
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
     setError('')
     try {
-      setItems((await apiFetch(`/api/projects/${projectId}/progress`)).checklist)
+      const d = await apiFetch(`/api/projects/${projectId}/progress`)
+      setItems(d.checklist)
+      setRules(d.targetRules || [])
     } catch (e) {
       setError(e.message)
     }
@@ -46,6 +49,12 @@ export default function ChecklistTab({ projectId, archived, onChange }) {
           </li>
         ))}
       </ul>
+      {rules.length > 0 && (
+        <div className="card p-4" data-testid="checklist-rules">
+          <p className="text-sm font-semibold text-ink">Periksa juga: aturan yang Anda konfirmasi</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-soft">{rules.map((x) => <li key={x.id} className="break-words">{x.text}</li>)}</ul>
+        </div>
+      )}
     </section>
   )
 }
