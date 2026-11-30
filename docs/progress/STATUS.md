@@ -43,7 +43,11 @@ Rencana: docs/spec/MTS_v3.1-addendum.md. Branch kerja: `feature/tahap-9-10`.
 | 11 | Pemandu penulisan per bagian | LULUS pada 2474440 (29 tahap: unit 534, e2e 507, UI 213, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap11.md). AI nyata TIDAK DIVERIFIKASI. Belum di-deploy |
 | 12 | Gambar | LULUS pada 56038e4 (31 tahap: unit 543, e2e 531, UI 226, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap12.md). Belum di-deploy |
 | 13 | Diagram Mermaid dan isi template LaTeX | LULUS pada 2132a11 (33 tahap: unit 548, e2e 545, UI 244, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap13.md). Lisensi D17-07 menunggu persetujuan. Belum di-deploy |
-| 14 | Ekspor Word, draw.io, grafik dari CSV | DIKERJAKAN |
+| 14 | Ekspor Word, draw.io, grafik dari CSV | LULUS pada a07cf6a (35 tahap: unit 562, e2e 562, UI 265, audit klik 0 masalah; docs/qa/QA-QC-Report-Tahap14.md). Word asli TIDAK DIVERIFIKASI. Belum di-deploy |
+
+**PERHATIAN (2026-11-30):** O-38 (P0, pola teks yang dapat membekukan server) sudah diperbaiki di repo tetapi **masih terbuka di produksi**. Terapkan cabang `hotfix/redos-teks`.
+
+Temuan terbuka Tahap 10 sampai 14: O-22 sampai O-43, ringkasannya di docs/qa/QA-QC-Report-Tahap10-14.md.
 
 ## Keputusan sementara (provisional) yang perlu disetujui pemilik produk
 Lihat [decision-log](../decisions/decision-log.md) dan HANDOVER bagian 2: D3-02, D3-03, D3-06, D3-08, D4-02, D5-01..05, harga/kuota (D0-07), retensi (D0-08). Rumus kesiapan `formula-provisional-0.1`, ambang literatur, kuota, dan batas agen semuanya PROVISIONAL.

@@ -40,3 +40,8 @@ Di luar lingkup: pemeriksa kemiripan ala Turnitin, skor deteksi AI.
 | 11-30 20:55 | 14 | Mulai | berjalan |
 | 11-30 21:19 | 14 | Temuan P0 sebelum Tahap 14 selesai: pola teks lambat (kubik) di parser yang juga ada di produksi; diperbaiki terpisah (D17-09, commit eca374b; cabang lokal hotfix/redos-teks dari main) | perlu diterapkan pemilik |
 | 11-30 21:19 | 14 | Kode, unit 562/562, e2e tahap14 17/17, UI 21/21. Word asli gagal dipakai memverifikasi (otomasi Word menggantung di mesin ini): TIDAK DIVERIFIKASI. Gerbang penuh dimulai | menunggu gerbang |
+| 11-30 21:43 | 14 | Gerbang pada a07cf6a: LULUS 35 dari 35 (unit 562, e2e 562/562, UI 265/265, audit 0 masalah) | **Tahap 14 LULUS** |
+| 11-30 21:49 | penutup | Pola kuadratik tambahan (daftar pustaka, sitasi, kata kunci) diperbaiki; unit 563/563; setara pada 3,15 juta perbandingan; cabang hotfix/redos-teks diperbarui (unit 498/498) | selesai |
+| 11-30 21:50 | penutup | Gerbang penuh cabang hotfix dimulai; laporan Tahap 14 ditulis | menunggu gerbang |
+| 11-30 22:09 | penutup | Gerbang penuh hotfix/redos-teks (1b0d5bf): LULUS 25 dari 25 (unit 498, e2e 438/438, UI 173/173) | siap diterapkan pemilik |
+| 11-30 22:09 | penutup | Dokumen di-commit; gerbang akhir pada commit akhir cabang fitur dimulai | menunggu gerbang |
