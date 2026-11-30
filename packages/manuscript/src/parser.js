@@ -46,7 +46,7 @@ const NEEDS_STRIP = /[\\{}$*_`~]|[^\S ]| {2}|^ | $/
 function stripHeadingMarkup(text) {
   if (!NEEDS_STRIP.test(text)) return text
   return text
-    .replace(/\\[a-zA-Z@]+\*?(\[[^\]]*\])?/g, '')
+    .replace(/\\[a-zA-Z@]+\*?(\[[^\]]{0,500}\])?/g, '')
     .replace(/[{}$*_`~]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -133,9 +133,9 @@ function readBraced(src, openIdx, limit = 8000) {
 
 function plainText(latexOrMd) {
   return latexOrMd
-    .replace(/\\thanks\{[^}]*\}/g, '')
+    .replace(/\\thanks\{[^}]{0,1000}\}/g, '')
     .replace(/\\\\/g, ' ')
-    .replace(/\\[a-zA-Z@]+\*?(\[[^\]]*\])?/g, '')
+    .replace(/\\[a-zA-Z@]+\*?(\[[^\]]{0,500}\])?/g, '')
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -157,9 +157,9 @@ function countWords(text) {
 function wordsOfLatex(maskedSlice) {
   return countWords(
     maskedSlice
-      .replace(/\\(?:cite|ref|label|eqref|autoref|cref)\w*\*?(\[[^\]]*\])*\{[^}]*\}/g, ' ')
-      .replace(/\\begin\{[^}]*\}|\\end\{[^}]*\}/g, ' ')
-      .replace(/\\[a-zA-Z@]+\*?(\[[^\]]*\])?/g, ' ')
+      .replace(/\\(?:cite|ref|label|eqref|autoref|cref)\w*\*?(\[[^\]]{0,500}\]){0,4}\{[^}]{0,1000}\}/g, ' ')
+      .replace(/\\begin\{[^}]{0,1000}\}|\\end\{[^}]{0,1000}\}/g, ' ')
+      .replace(/\\[a-zA-Z@]+\*?(\[[^\]]{0,500}\])?/g, ' ')
       .replace(/\$[^$]*\$/g, ' ')
   )
 }
@@ -167,7 +167,7 @@ function wordsOfLatex(maskedSlice) {
 // ---------- ekstraksi heading ----------
 function latexHeadings(src, masked) {
   const headings = []
-  const re = /\\(section|subsection|subsubsection)\*?\s*(?:\[[^\]]*\])?\s*\{/g
+  const re = /\\(section|subsection|subsubsection)\*?\s*(?:\[[^\]]{0,500}\])?\s*\{/g
   let m
   while ((m = re.exec(masked))) {
     const open = m.index + m[0].length - 1
@@ -207,7 +207,7 @@ function latexHeadings(src, masked) {
       explicitEnd: endIdx === -1 ? undefined : endIdx
     })
   } else {
-    const ext = /\\(?:bibliography|printbibliography)\b(?:\{[^}]*\})?/.exec(masked)
+    const ext = /\\(?:bibliography|printbibliography)\b(?:\{[^}]{0,1000}\})?/.exec(masked)
     if (ext) {
       headings.push({
         level: 0,
@@ -222,6 +222,23 @@ function latexHeadings(src, masked) {
   }
 
   return headings.sort((a, b) => a.start - b.start)
+}
+
+// Baris judul Markdown -> { level, text } atau null. Linear: bentuk lama /^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/ melambat
+// secara kubik pada deretan spasi (membekukan server). Hasilnya sama.
+function headingLine(line) {
+  const m = /^ {0,3}(#{1,6})(?=[ \t])/.exec(line)
+  if (!m) return null
+  let from = m[0].length
+  while (line[from] === ' ' || line[from] === '\t') from++
+  if (from === line.length) { if (from - m[0].length < 2) return null; from-- }
+  if (/[\r\u2028\u2029]/.test(line.slice(from))) return null
+  let end = line.length
+  const skip = (test) => { while (end > from && test(line[end - 1])) end-- }
+  skip((c) => c === ' ' || c === '\t')
+  skip((c) => c === '#')
+  skip((c) => c === ' ' || c === '\t')
+  return { level: m[1].length, text: line.slice(from, Math.max(end, from + 1)) }
 }
 
 function markdownHeadings(src) {
@@ -240,8 +257,8 @@ function markdownHeadings(src) {
       if (!fence) fence = { ch: marker[0], len: marker.length }
       else if (marker[0] === fence.ch && marker.length >= fence.len && /^ {0,3}(`+|~+)\s*$/.test(line)) fence = null
     } else if (!fence) {
-      const h = /^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/.exec(line)
-      if (h) headings.push({ level: h[1].length, text: stripHeadingMarkup(h[2]), start: i, bodyStart: eol })
+      const h = headingLine(line)
+      if (h) headings.push({ level: h.level, text: stripHeadingMarkup(h.text), start: i, bodyStart: eol })
     }
     if (eol >= n) break
     i = eol + 1
@@ -306,7 +323,7 @@ function parseManuscript(rawSource, formatHint) {
   let bodyOffset = 0
 
   if (isLatex) {
-    const t = /\\title\s*(?:\[[^\]]*\])?\s*\{/.exec(masked)
+    const t = /\\title\s*(?:\[[^\]]{0,500}\])?\s*\{/.exec(masked)
     if (t) {
       const braced = readBraced(source, t.index + t[0].length - 1)
       if (braced) title = plainText(braced.content) || null
@@ -469,4 +486,4 @@ function sectionText(source, section) {
   return source.slice(section.bodyStart, section.end).trim()
 }
 
-module.exports = { parseManuscript, normalizeSource, detectFormat, classifyHeading, sectionText, countWords, MAX_SOURCE_BYTES, MAX_SECTIONS, MAX_WARNINGS }
+module.exports = { headingLine, parseManuscript, normalizeSource, detectFormat, classifyHeading, sectionText, countWords, MAX_SOURCE_BYTES, MAX_SECTIONS, MAX_WARNINGS }

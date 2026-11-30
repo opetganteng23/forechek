@@ -3,6 +3,7 @@ const { AppError } = require('@publication-prepare/core')
 const { createZip } = require('@publication-prepare/export')
 const { readZip } = require('./zipread')
 const { decode } = require('./htmlToMarkdown')
+const { stripXmlComments } = require('./xml')
 // Media dan objek tertanam tidak pernah dibaca saat konversi (gambar hanya dihitung). Isinya DIBUANG: arsip rakitan ulang memuat
 // entri kosong, sehingga pengurai tidak pernah melihat isinya (sekalipun sebuah relasi menunjuk ke sana). Karena itu entri ini
 // tidak dipindai DTD/UTF-16 (D16-07). Setiap entri lain diteruskan ke pengurai dan WAJIB dipindai.
@@ -53,7 +54,7 @@ const ATTR = /([^\s=/<>"']+)(\s*=\s*)("[^"]*"|'[^']*')/g
 // Relasi eksternal: Target diganti "about:blank" (teks tautan tetap ada; tidak ada yang diambil). Gagal-tertutup: bila ada
 // elemen Relationship yang tidak dapat diurai utuh, berkas ditolak (tidak ada relasi yang boleh lolos tanpa diperiksa).
 function neutralizeRels(xml) {
-  const text = xml.replace(/<!--[\s\S]*?-->/g, '') // komentar tidak memuat relasi; dibuang agar tidak mengacaukan hitungan
+  const text = stripXmlComments(xml) // komentar tidak memuat relasi; dibuang agar tidak mengacaukan hitungan
   if (text.includes('<![CDATA[') || text.includes('<!--')) throw reject('XML_MALFORMED', 'Berkas memuat struktur XML yang tidak dapat diperiksa')
   let external = 0
   let parsed = 0

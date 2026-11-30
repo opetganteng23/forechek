@@ -36,6 +36,17 @@ function inline(text, warn) {
     .join('')
 }
 
+// Baris judul -> [seluruh, tanda, teks] atau null, linear (setara /^(#{1,6})\s+(.*?)\s*#*$/ pada baris tanpa spasi akhir).
+function headingParts(line) {
+  const m = /^(#{1,6})(?=\s)/.exec(line)
+  if (!m) return null
+  const rest = line.slice(m[0].length).trimStart()
+  let end = rest.length
+  while (end > 0 && rest[end - 1] === '#') end--
+  const text = rest.slice(0, end).trimEnd()
+  return /[\n\r\u2028\u2029]/.test(text) ? null : [line, m[1], text]
+}
+
 function convertMarkdown(source) {
   const warnings = []
   const warned = new Set()
@@ -56,7 +67,7 @@ function convertMarkdown(source) {
   const bibliography = () => { if (!bibEmitted) { out.push('\\bibliographystyle{plain}', '\\bibliography{references}', ''); bibEmitted = true } }
 
   for (const raw of lines) {
-    const line = raw.replace(/\s+$/, '')
+    const line = raw.trimEnd()
     if (/^```/.test(line)) {
       if (mode === 'references') { inCode = !inCode; continue }
       flushPara(); closeList()
@@ -72,7 +83,7 @@ function convertMarkdown(source) {
       }
       continue
     }
-    const h = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line)
+    const h = headingParts(line)
     if (h) {
       flushPara(); closeList(); closeAbstract()
       const level = h[1].length
@@ -137,31 +148,31 @@ function convertMarkdown(source) {
 // Placeholder yang belum terisi: [ISI ...], {{...}}, TODO-PUBPREP. Mengembalikan [{line, text}].
 function findPlaceholders(tex) {
   const found = []
-  tex.split('\n').forEach((l, i) => { if (/\[ISI [^\]]+\]|\{\{[^}]*\}\}|TODO-PUBPREP/.test(l)) found.push({ line: i + 1, text: l.trim().slice(0, 140) }) })
+  tex.split('\n').forEach((l, i) => { if (/\[ISI [^\]]{1,500}\]|\{\{[^}]{0,1000}\}\}|TODO-PUBPREP/.test(l)) found.push({ line: i + 1, text: l.trim().slice(0, 140) }) })
   return found
 }
 
 function citeKeysOf(tex) {
   const keys = new Set()
-  for (const m of tex.matchAll(/\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}\n]{1,300})\}/g)) for (const k of m[1].split(',')) if (k.trim()) keys.add(k.trim())
+  for (const m of tex.matchAll(/\\cite[a-zA-Z]*\*?(?:\[[^\]]{0,500}\]){0,4}\{([^}\n]{1,300})\}/g)) for (const k of m[1].split(',')) if (k.trim()) keys.add(k.trim())
   return [...keys]
 }
 
 // Pemeriksaan naskah LaTeX asli yang diteruskan apa adanya.
 function inspectLatex(source) {
   const warnings = []
-  const bibs = [...source.matchAll(/\\bibliography\{([^}]+)\}/g)].map((m) => m[1])
+  const bibs = [...source.matchAll(/\\bibliography\{([^}]{1,1000})\}/g)].map((m) => m[1])
   if (/\\begin\{thebibliography\}/.test(source)) warnings.push('Naskah memuat \\begin{thebibliography}; isi daftar pustaka itu dari naskah, bukan dari references.bib terverifikasi.')
   if (bibs.length && !bibs.every((b) => b.split(',').every((n) => n.trim() === 'references'))) warnings.push(`Naskah memakai \\bibliography{${bibs.join(',')}}; ubah menjadi \\bibliography{references} agar memakai references.bib dari paket ini.`)
   if (!bibs.length && citeKeysOf(source).length) warnings.push('Naskah memuat \\cite tetapi tidak memanggil \\bibliography{references}.')
   // Naskah diteruskan apa adanya, jadi perintah berbahaya hanya DILAPORKAN (tidak diubah). Jangan kompilasi sebelum meninjau.
   const danger = [...new Set([...source.matchAll(/\\(write18|immediate|openout|openin|read|catcode|directlua)(?![a-zA-Z])/g)].map((m) => `\\${m[1]}`))]
   if (danger.length) warnings.push(`Naskah memuat perintah LaTeX berbahaya (${danger.join(', ')}): dapat membaca/menulis berkas atau menjalankan perintah saat dikompilasi. Tinjau sebelum mengompilasi.`)
-  const files = [...new Set([...source.matchAll(/\\(?:input|include)\{([^}\n]+)\}/g)].map((m) => m[1]))]
+  const files = [...new Set([...source.matchAll(/\\(?:input|include)\{([^}\n]{1,1000})\}/g)].map((m) => m[1]))]
   if (files.length) warnings.push(`Naskah merujuk berkas lain yang TIDAK disertakan dalam paket (${files.slice(0, 8).join(', ')}); jalur absolut berisiko membaca berkas lokal.`)
-  const cls = (/\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(source) || [])[1]
+  const cls = (/\\documentclass(?:\[[^\]]{0,500}\])?\{([^}]{1,1000})\}/.exec(source) || [])[1]
   if (cls && !STANDARD_CLASSES.includes(cls.trim())) warnings.push(`Kelas dokumen "${cls.trim()}" tidak disertakan dalam paket (template venue tidak didistribusikan); sediakan berkas .cls dari penerbit.`)
-  const pkgs = [...new Set([...source.matchAll(/\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}/g)].flatMap((m) => m[1].split(',').map((x) => x.trim())).filter((p) => p && !STANDARD_PACKAGES.includes(p)))]
+  const pkgs = [...new Set([...source.matchAll(/\\usepackage(?:\[[^\]]{0,500}\])?\{([^}]{1,1000})\}/g)].flatMap((m) => m[1].split(',').map((x) => x.trim())).filter((p) => p && !STANDARD_PACKAGES.includes(p)))]
   if (pkgs.length) warnings.push(`Paket non-standar tidak disertakan dalam paket: ${pkgs.slice(0, 10).join(', ')}.`)
   return warnings
 }
@@ -170,7 +181,7 @@ function inspectLatex(source) {
 function validateTexStructure(tex) {
   const issues = []
   const stack = []
-  for (const m of tex.matchAll(/\\(begin|end)\{([^}\n]+)\}/g)) {
+  for (const m of tex.matchAll(/\\(begin|end)\{([^}\n]{1,1000})\}/g)) {
     if (m[1] === 'begin') stack.push(m[2])
     else if (stack.pop() !== m[2]) { issues.push(`\\end{${m[2]}} tidak cocok dengan \\begin sebelumnya`); break }
   }
@@ -183,7 +194,7 @@ const STANDARD_CLASSES = ['article', 'report', 'book', 'IEEEtran', 'llncs', 'els
 const STANDARD_PACKAGES = ['amsmath', 'amssymb', 'graphicx', 'url', 'hyperref', 'cite', 'natbib', 'inputenc', 'fontenc', 'booktabs', 'geometry', 'xcolor', 'listings', 'algorithm', 'algorithmic', 'subcaption', 'multirow', 'times', 'babel']
 
 function imagesOf(source) {
-  return [...new Set([...source.matchAll(/\\includegraphics(?:\[[^\]]*\])?\{([^}\n]+)\}/g)].map((m) => m[1]).concat([...source.matchAll(/!\[[^\]]*\]\(([^)\n]+)\)/g)].map((m) => m[1])))]
+  return [...new Set([...source.matchAll(/\\includegraphics(?:\[[^\]]{0,500}\])?\{([^}\n]{1,1000})\}/g)].map((m) => m[1]).concat([...source.matchAll(/!\[[^\]]{0,500}\]\(([^)\n]{1,1000})\)/g)].map((m) => m[1])))]
 }
 
-module.exports = { convertMarkdown, findPlaceholders, citeKeysOf, inspectLatex, validateTexStructure, imagesOf, esc }
+module.exports = { headingParts, convertMarkdown, findPlaceholders, citeKeysOf, inspectLatex, validateTexStructure, imagesOf, esc }
