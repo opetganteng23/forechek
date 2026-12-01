@@ -9,6 +9,7 @@ const TargetSource = require('./models/TargetSource')
 const TargetRuleSet = require('./models/TargetRuleSet')
 const CoachDraft = require('./models/CoachDraft')
 const Figure = require('./models/Figure')
+const InviteCode = require('./models/InviteCode')
 const Project = require('./models/Project')
 const ManuscriptVersion = require('./models/ManuscriptVersion')
 const Message = require('./models/Message')
@@ -41,6 +42,7 @@ module.exports = {
   TargetRuleSet,
   CoachDraft,
   Figure,
+  InviteCode,
   Project,
   ManuscriptVersion,
   Message,

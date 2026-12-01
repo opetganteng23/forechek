@@ -49,7 +49,7 @@ function decodeXml(entry) {
 // karakter ">" atau kutip jenis lain di dalam nilai tidak memotong tag. Pola linear: tiap ulangan diawali spasi lalu nama atribut.
 const REL_TAG = /<(?:[A-Za-z_][\w.-]*:)?Relationship(?:\s+[^\s=/<>"']+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?>/g
 const REL_OPEN = /<(?:[A-Za-z_][\w.-]*:)?Relationship(?=[\s/>])/g
-const ATTR = /([^\s=/<>"']+)(\s*=\s*)("[^"]*"|'[^']*')/g
+const ATTR = /(?<![^\s=/<>"'])([^\s=/<>"']+)(\s*=\s*)("[^"]*"|'[^']*')/g
 
 // Relasi eksternal: Target diganti "about:blank" (teks tautan tetap ada; tidak ada yang diambil). Gagal-tertutup: bila ada
 // elemen Relationship yang tidak dapat diurai utuh, berkas ditolak (tidak ada relasi yang boleh lolos tanpa diperiksa).
@@ -74,7 +74,7 @@ function neutralizeRels(xml) {
 const count = (s, re) => (s.match(re) || []).length
 
 function analyzeDocument(xml, settings) {
-  const instr = [...xml.matchAll(/<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g)].map((m) => m[1]).join('') + [...xml.matchAll(/<w:fldSimple\b[^>]*w:instr="([^"]*)"/g)].map((m) => m[1]).join(' ')
+  const instr = [...xml.matchAll(/<w:instrText\b[^<>]*>([^<]*)<\/w:instrText>/g)].map((m) => m[1]).join('') + [...xml.matchAll(/<w:fldSimple\b[^<>]*w:instr="([^"]*)"/g)].map((m) => m[1]).join(' ')
   const managers = []
   if (/ADDIN\s+ZOTERO_ITEM|ADDIN\s+ZOTERO_BIBL/i.test(instr)) managers.push('Zotero')
   if (/ADDIN\s+CSL_CITATION|Mendeley/i.test(instr) || /MENDELEY_CITATION/i.test(xml)) managers.push(/MENDELEY/i.test(instr + xml) ? 'Mendeley' : 'Mendeley atau pengelola CSL')
@@ -84,7 +84,7 @@ function analyzeDocument(xml, settings) {
     // jumlah elemen <m:oMath>, baik sebaris maupun di dalam blok <m:oMathPara> (pembungkus blok sendiri tidak dihitung)
     equations: count(xml, /<m:oMath(?=[\s/>])/g),
     textBoxes: count(xml, /<w:txbxContent\b/g),
-    multiColumn: /<w:cols\b[^>]*w:num="([2-9]|\d{2,})"/.test(xml),
+    multiColumn: /<w:cols\b[^<>]*w:num="([2-9]|\d{2,})"/.test(xml),
     tables: count(xml, /<w:tbl>|<w:tbl\s/g),
     trackedChanges: /<w:ins\b|<w:del\b|<w:moveFrom\b|<w:moveTo\b/.test(xml),
     comments: /<w:commentReference\b/.test(xml),

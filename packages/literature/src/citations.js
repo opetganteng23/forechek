@@ -425,7 +425,7 @@ function evaluateCitation(c, references, { numbering } = {}) {
     }
   } else if (c.authorYear) c.authorYear.forEach(checkAY)
   else if (c.kind === 'identifier') {
-    const ref = references.find((r) => r.url && r.url.toLowerCase().replace(/\/+$/, '') === c.ident.replace(/\/+$/, ''))
+    const ref = references.find((r) => r.url && r.url.toLowerCase().replace(/(?<!\/)\/+$/, '') === c.ident.replace(/(?<!\/)\/+$/, ''))
     if (!ref) issues.push({ type: 'orphan', detail: c.ident })
     else checkKey(ref.citeKey)
   } else if (c.kind === 'bibentry') {

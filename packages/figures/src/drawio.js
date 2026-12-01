@@ -12,7 +12,7 @@ const DTD_RE = /<\0*!\0*(?:D\0*O\0*C\0*T\0*Y\0*P\0*E|E\0*N\0*T\0*I\0*T\0*Y)/i
 // Satu elemen utuh: nilai atribut berkutip dicocokkan sebagai satu kesatuan (pola linear).
 const TAG = /<(mxCell|object|UserObject)((?:\s+[^\s=/<>"']+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/g
 const OPEN = /<(?:mxCell|object|UserObject)(?=[\s/>])/g
-const ATTR = /([^\s=/<>"']+)\s*=\s*("[^"]*"|'[^']*')/g
+const ATTR = /(?<![^\s=/<>"'])([^\s=/<>"']+)\s*=\s*("[^"]*"|'[^']*')/g
 
 const NAMED = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ' }
 const decode = (s) => s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|lt|gt|amp|quot|apos|nbsp);/gi, (m, e) => {
@@ -97,14 +97,14 @@ function drawioToMermaid(buffer) {
 // Arah hubungan pada hasil impor ditandai ujung lingkaran ("--o"): teks yang tampil tidak memuat tanda panah (D17-10).
 // ---------- flowchart Mermaid (subset) ke draw.io ----------
 const NODE = /^([A-Za-z0-9_]{1,40})\s*(\(\[[^\]\n]{0,200}\]\)|\[\[[^\]\n]{0,200}\]\]|\(\([^)\n]{0,200}\)\)|\[[^\]\n]{0,200}\]|\([^)\n]{0,200}\)|\{[^}\n]{0,200}\})?/
-const LINK = /^\s*(?:(--?>|--o|---|==>|-\.->|-\.-)(?:\s*\|([^|\n]{0,200})\|)?|--\s+([^-\n|]{1,200}?)\s+(-->|--o|---))\s*/
+const LINK = /^\s*(?:(--?>|--o|---|==>|-\.->|-\.-)(?:\s*\|([^|\n]{0,200})\|)?|--\s+([^-\n|\s](?:[^-\n|]{0,198}?[^-\n|\s])?)\s+(-->|--o|---))\s*/
 const esc = (s) => String(s).replace(/[\u0000-\u001f]/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 function mermaidToDrawio(source) {
   const problem = diagramProblem(source)
   if (problem) throw reject('DIAGRAM_INVALID', problem)
   const lines = source.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('%%'))
-  const head = /^(?:flowchart|graph)\b\s*(TD|TB|BT|LR|RL)?\s*;?$/.exec(lines[0])
+  const head = /^(?:flowchart|graph)\b\s*(?:(TD|TB|BT|LR|RL)\s*)?;?$/.exec(lines[0])
   if (!head) throw reject('DRAWIO_UNSUPPORTED', 'Hanya diagram flowchart yang dapat diekspor ke draw.io')
   const horizontal = head[1] === 'LR' || head[1] === 'RL'
   const nodes = new Map()

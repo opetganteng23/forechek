@@ -14,8 +14,8 @@ const PROFESSIONS = [
   { value: 'lainnya', label: 'Lainnya' }
 ]
 
-export default function RegisterForm({ googleEnabled = false }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '', profession: '', institution: '' })
+export default function RegisterForm({ googleEnabled = false, inviteRequired = false }) {
+  const [form, setForm] = useState({ name: '', email: '', password: '', profession: '', institution: '', inviteCode: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
@@ -27,6 +27,10 @@ export default function RegisterForm({ googleEnabled = false }) {
     setError('')
     if (form.password.length < 8) {
       setError('Password minimal 8 karakter.')
+      return
+    }
+    if (inviteRequired && !form.inviteCode.trim()) {
+      setError('Masukkan kode undangan.')
       return
     }
     setLoading(true)
@@ -65,6 +69,11 @@ export default function RegisterForm({ googleEnabled = false }) {
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <Alert>{error}</Alert>
+        {inviteRequired && (
+          <Field label="Kode undangan" id="inviteCode" hint="Pendaftaran saat ini hanya dengan undangan. Tiap kode berlaku sekali.">
+            <input id="inviteCode" required autoComplete="off" maxLength={64} value={form.inviteCode} onChange={set('inviteCode')} className={inputClass} placeholder="XXXX-XXXX-XXXX-XXXX" />
+          </Field>
+        )}
         <Field label="Nama lengkap" id="name">
           <input id="name" required autoComplete="name" value={form.name} onChange={set('name')} className={inputClass} />
         </Field>

@@ -5,8 +5,7 @@ const { diagramProblem } = require('./diagram')
 const { mermaidToDrawio } = require('./drawio')
 
 const MAX_FIGURES = 30
-const MAX_PROJECT_BYTES = 40 * 1024 * 1024
-const MAX_USER_BYTES = 200 * 1024 * 1024
+const MAX_USER_BYTES = 25 * 1024 * 1024 // per akun; sekaligus batas tertinggi satu paper
 const LABEL_RE = /^[a-z][a-z0-9:_-]{0,59}$/
 
 const bad = (message, code) => new AppError('VALIDATION_ERROR', message, { details: { code } })
@@ -20,7 +19,7 @@ const clean = (v, max, field) => {
 }
 
 // Layanan gambar. store selalu difilter userId + projectId: list (tanpa data), get(…, id, {data}), insert, update, remove,
-// usage(userId, projectId) -> {count, projectBytes, userBytes}. insert/update melempar {duplicate:true} bila stem bentrok.
+// usage(userId, projectId) -> {count, userBytes}; totalBytes() -> seluruh akun; totalLimit() -> batas dari admin. insert/update melempar {duplicate:true} bila stem bentrok.
 function createFigureService({ store, projects, process: processImage, parseDrawio }) {
   async function owned(userId, projectId, { write = false } = {}) {
     const p = await projects.get(userId, projectId)
@@ -33,7 +32,7 @@ function createFigureService({ store, projects, process: processImage, parseDraw
     const { version } = await owned(userId, projectId)
     const figures = await store.list(userId, projectId)
     const format = version ? version.format : 'markdown'
-    return { figures: figures.map((f) => view(f, format)), checks: checkFigures(figures.map((f) => ({ ...f, id: String(f.id) })), version ? version.source : ''), limits: { count: MAX_FIGURES, projectBytes: MAX_PROJECT_BYTES }, format }
+    return { figures: figures.map((f) => view(f, format)), checks: checkFigures(figures.map((f) => ({ ...f, id: String(f.id) })), version ? version.source : ''), limits: { count: MAX_FIGURES, userBytes: MAX_USER_BYTES }, format }
   }
 
   async function add(userId, projectId, bytes, rawName) {
@@ -43,17 +42,19 @@ function createFigureService({ store, projects, process: processImage, parseDraw
     const before = await store.usage(userId, projectId)
     if (before.count >= MAX_FIGURES) throw conflict(`Paling banyak ${MAX_FIGURES} gambar per paper`, 'TOO_MANY_FIGURES')
     const img = await processImage(bytes)
-    if (before.projectBytes + img.data.length > MAX_PROJECT_BYTES) throw conflict('Total gambar paper ini melebihi 40 MB', 'PROJECT_QUOTA')
-    if (before.userBytes + img.data.length > MAX_USER_BYTES) throw conflict('Total gambar akun Anda melebihi 200 MB', 'USER_QUOTA')
+    if (before.userBytes + img.data.length > MAX_USER_BYTES) throw conflict('Total gambar akun Anda melebihi 25 MB. Hapus gambar yang tidak dipakai.', 'USER_QUOTA')
+    const limit = await store.totalLimit()
+    if ((await store.totalBytes()) + img.data.length > limit) throw conflict('Ruang penyimpanan gambar layanan sedang penuh. Hubungi pengelola.', 'TOTAL_QUOTA')
     for (let n = before.count + 1; n <= before.count + MAX_FIGURES + 1; n++) {
       const label = `fig:gambar-${n}`
       try {
         const f = await store.insert({ userId, projectId, name, label, stem: fileStem(label), caption: '', altText: '', mime: img.mime, width: img.width, height: img.height, bytes: img.data.length, data: img.data, warnings: img.warnings })
         // pemeriksaan ulang sesudah menyimpan: unggahan serentak tidak boleh melewati batas
         const after = await store.usage(userId, projectId)
-        if (after.count > MAX_FIGURES || after.projectBytes > MAX_PROJECT_BYTES || after.userBytes > MAX_USER_BYTES) {
+        const over = after.count > MAX_FIGURES ? 'TOO_MANY_FIGURES' : after.userBytes > MAX_USER_BYTES ? 'USER_QUOTA' : (await store.totalBytes()) > limit ? 'TOTAL_QUOTA' : null
+        if (over) {
           await store.remove(userId, projectId, f.id)
-          throw conflict('Batas jumlah atau ukuran gambar terlampaui', 'PROJECT_QUOTA')
+          throw conflict('Batas jumlah atau ukuran gambar terlampaui', over)
         }
         return view(f, version ? version.format : 'markdown')
       } catch (err) {
@@ -119,4 +120,4 @@ function createFigureService({ store, projects, process: processImage, parseDraw
   return { list, add, update, remove, file, importDrawio, drawio }
 }
 
-module.exports = { createFigureService, MAX_FIGURES, MAX_PROJECT_BYTES, MAX_USER_BYTES }
+module.exports = { createFigureService, MAX_FIGURES, MAX_USER_BYTES }

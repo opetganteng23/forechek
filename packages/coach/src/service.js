@@ -151,7 +151,7 @@ function createCoachService({ drafts, projects, refs, ai, billing, edits, versio
     const record = await drafts.get(userId, projectId, key)
     if (!record || !record.draft) throw new AppError('CONFLICT', 'Belum ada draf untuk bagian ini', { details: { code: 'NO_DRAFT' } })
     if (!version) throw new AppError('CONFLICT', 'Paper belum memiliki naskah tersimpan. Simpan naskah (minimal judul) dulu.', { details: { code: 'NO_MANUSCRIPT' } })
-    if (/^\s*(#{1,6}\s|\\(sub)*section)/m.test(text) || /\\(write18|immediate|openout|openin|input|include|read|catcode|directlua|usepackage|documentclass|begin|end)(?![a-zA-Z])/.test(text)) throw bad('Teks draf tidak boleh memuat judul bagian atau perintah dokumen', 'STRUCTURE_CHANGED')
+    if (/^[^\S\r\n\u2028\u2029]*(#{1,6}\s|\\(sub)*section)/m.test(text) || /\\(write18|immediate|openout|openin|input|include|read|catcode|directlua|usepackage|documentclass|begin|end)(?![a-zA-Z])/.test(text)) throw bad('Teks draf tidak boleh memuat judul bagian atau perintah dokumen', 'STRUCTURE_CHANGED')
     const check = sanitizeCitations(text, await refs.listForContext(userId, projectId))
     if (check.flags.length) throw bad('Draf memuat sitasi tanpa referensi terverifikasi. Hapus atau verifikasi referensinya dulu.', 'CITATION_NOT_VERIFIED')
     const body = forFormat(text.trim(), version.format)

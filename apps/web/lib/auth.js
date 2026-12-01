@@ -7,7 +7,8 @@ import {
   createLogger,
   effectiveMax,
   loadConfig,
-  googleLinkUpdate
+  googleLinkUpdate,
+  registrationMode
 } from '@publication-prepare/core'
 
 import { limiterFor, clientIpFromHeaders } from './rateLimitStore'
@@ -84,6 +85,8 @@ export const authOptions = {
         const existing = await User.findOne({ email })
 
         if (!existing) {
+          // Mode undangan: akun baru tidak dibuat lewat Google (tidak ada tempat memasukkan kode); daftar dengan kode lebih dulu.
+          if (registrationMode(process.env) === 'invite') return false
           await User.create({
             name: profile.name || email.split('@')[0],
             email,

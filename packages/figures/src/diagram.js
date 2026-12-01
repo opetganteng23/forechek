@@ -7,8 +7,8 @@ const TYPES = ['flowchart', 'graph', 'sequenceDiagram', 'classDiagram', 'stateDi
 
 const FORBIDDEN = [
   [/%%\s*\{/, 'pengaturan tersemat (%%{ ... }%%)'],
-  [/^\s*---\s*$/m, 'blok konfigurasi (---)'],
-  [/^\s*click\s/im, 'perintah click'],
+  [/^[^\S\r\n\u2028\u2029]*---[^\S\r\n\u2028\u2029]*$/m, 'blok konfigurasi (---)'],
+  [/^[^\S\r\n\u2028\u2029]*click\s/im, 'perintah click'],
   [/\b(href|callback)\b/i, 'tautan atau panggilan balik'],
   [/(javascript|vbscript|data|file|ftp|https?):(?=\S)/i, 'alamat atau skrip'], // "data: latih" (ada spasi) tetap boleh
   [/url\s*\(/i, 'url()'],

@@ -32,6 +32,7 @@ Nilai placeholder yang mengandung `GANTI`, `your-`, `<...>`, atau `xxxxx` diangg
 | `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` | O | port default `587` (STARTTLS wajib); `465` = TLS langsung; `SMTP_SECURE=true/false` menimpa; `SMTP_FROM` mis. `Forechek <noreply@domain>` (default `"Forechek" <SMTP_USER>`) | - |
 | `TRIAL_PAPER_LIMIT` | O | jumlah paper yang boleh dibuat akun tanpa langganan aktif, seumur akun (default `1`) | trial 1 paper; menghapus paper tidak mengembalikan jatah |
 | `REQUIRE_EMAIL_VERIFICATION` | O | `true` setelah email terbukti jalan | `false` = login langsung tanpa verifikasi |
+| `REGISTRATION_MODE` | O | `invite` (standar produksi) atau `open` | kosong di produksi berarti `invite`: pendaftaran hanya dengan kode undangan dari menu Undangan |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | O (login Google) | Google Cloud > OAuth client; redirect `https://forechek.ailo.ai.id/api/auth/callback/google` | tombol "Lanjutkan dengan Google" disembunyikan; login email/password tetap berfungsi |
 | `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY` | F (bayar) | dashboard Midtrans (SANDBOX dulu) | webhook menjawab 503; pembayaran tidak aktif |
 | `MIDTRANS_IS_PRODUCTION` | O | `false` (sandbox) / `true` (nyata) | default sandbox |

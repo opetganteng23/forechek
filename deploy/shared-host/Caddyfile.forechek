@@ -3,7 +3,7 @@
 # Yang TIDAK setara: pembatasan laju di proxy (Caddy inti tidak menyediakannya; batas laju aplikasi tetap berlaku).
 # TLS: otomatis (Let's Encrypt) saat blok dimuat; tidak memakai certbot.
 # Selaraskan bila batas diubah: MAX_DOCX_BYTES (15 MB) < max_size rute impor (16MiB).
-# Status: BELUM divalidasi dengan `caddy validate` dan BELUM diterapkan di server untuk perubahan ini.
+# Status 2026-12-01: lulus `caddy validate` (Caddy 2.11.4) dan batas 413 diuji di kontainer sekali pakai di server; BELUM diterapkan.
 forechek.ailo.ai.id {
 	# Satu sumber HSTS: header dari aplikasi dibuang di setiap reverse_proxy agar tidak ganda.
 	header Strict-Transport-Security "max-age=15552000; includeSubDomains"

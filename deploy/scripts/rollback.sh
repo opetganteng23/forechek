@@ -26,7 +26,7 @@ echo "[rollback] $CUR -> $TARGET"
 ln -sfn "$TARGET" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current"
 ( cd "$ROOT/current" && FORECHEK_ROOT="$ROOT" pm2 startOrReload ecosystem.config.js --update-env )
 pm2 save >/dev/null 2>&1 || true
-if RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh"; then
+if DISK_MAX_PCT=0 RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh"; then
   echo "[rollback] BERHASIL: aktif $(basename "$TARGET")"
 else
   echo "[rollback] PERINGATAN: healthcheck gagal setelah rollback; periksa 'pm2 logs forechek' dan MongoDB" >&2

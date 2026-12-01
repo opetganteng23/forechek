@@ -12,7 +12,7 @@ const MESSAGES = {
   RATE_LIMITED: 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.',
   ACCOUNT_DISABLED: 'Akun ini dinonaktifkan. Hubungi dukungan.',
   EMAIL_NOT_VERIFIED: 'Email Anda belum diverifikasi. Periksa kotak masuk Anda.',
-  AccessDenied: 'Login Google ditolak. Pastikan email Google Anda sudah terverifikasi.',
+  AccessDenied: 'Login Google ditolak. Pastikan email Google Anda sudah terverifikasi. Bila belum punya akun dan pendaftaran memakai undangan, daftar dengan kode undangan lebih dulu.',
   OAuthAccountNotLinked: 'Email ini sudah terdaftar dengan metode lain.',
   Default: 'Login gagal. Coba lagi.'
 }

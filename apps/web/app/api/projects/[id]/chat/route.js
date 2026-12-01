@@ -1,5 +1,6 @@
 import { withApi, readJson } from '../../../../../lib/api'
 import { chat } from '../../../../../lib/chatService'
+import { requireVerifiedEmail } from '../../../../../lib/verified'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic'
 // Event: message_start, content_delta, tool_start, tool_result, usage, error, message_complete.
 export const POST = withApi(
   async ({ request, session, params, requestId }) => {
+    await requireVerifiedEmail(session.user.id)
     const body = await readJson(request, 20_000)
     const svc = await chat()
     const turn = await svc.begin({

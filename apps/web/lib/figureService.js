@@ -3,6 +3,7 @@ import { dbConnect, Figure } from '@publication-prepare/db'
 import { createFigureService } from '@publication-prepare/figures/src/service'
 import { processImage, parseDrawio } from '@publication-prepare/figures/src/run'
 import { projects } from './projectsService'
+import { getStorageSettings, figureTotalBytes } from './storageSettings'
 
 // Penyimpanan Mongoose untuk gambar. Semua kueri difilter userId + projectId (kepemilikan).
 const isId = (v) => typeof v === 'string' && /^[0-9a-f]{24}$/i.test(v)
@@ -43,8 +44,10 @@ const store = {
   async usage(userId, projectId) {
     const rows = await Figure.aggregate([{ $match: { userId: oid(userId) } }, { $group: { _id: '$projectId', count: { $sum: 1 }, bytes: { $sum: '$bytes' } } }])
     const mine = rows.find((r) => String(r._id) === String(projectId))
-    return { count: mine ? mine.count : 0, projectBytes: mine ? mine.bytes : 0, userBytes: rows.reduce((n, r) => n + r.bytes, 0) }
-  }
+    return { count: mine ? mine.count : 0, userBytes: rows.reduce((n, r) => n + r.bytes, 0) }
+  },
+  totalBytes: figureTotalBytes,
+  totalLimit: async () => (await getStorageSettings()).figureTotalBytes
 }
 
 // Gambar lengkap beserta datanya untuk paket ekspor.

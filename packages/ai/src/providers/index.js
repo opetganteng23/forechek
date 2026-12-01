@@ -3,7 +3,7 @@ const { AppError } = require('@publication-prepare/core')
 const { createAnthropicProvider } = require('./anthropic')
 const { createDemoProvider } = require('./demo')
 
-const looksPlaceholder = (v) => !v || /^your-|<[^>]+>|x{5,}/i.test(String(v))
+const looksPlaceholder = (v) => !v || /^your-|<[^<>]+>|x{5,}/i.test(String(v))
 
 // Memilih provider dari env. Provider palsu (demo) TIDAK PERNAH aktif diam-diam: harus AI_PROVIDER=fake,
 // dan di produksi ditolak kecuali AI_ALLOW_FAKE=true (uji staging).

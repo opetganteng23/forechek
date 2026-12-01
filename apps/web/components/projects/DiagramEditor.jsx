@@ -8,7 +8,8 @@ import { apiUpload } from '../../lib/clientApi'
 const SAMPLE = 'flowchart TD\n  A[Kumpulkan data] --- B[Bersihkan data]\n  B --- C[Latih model]\n  C --- D[Evaluasi]'
 const MAX_SIDE = 4000
 
-// Diagram Mermaid dirender DI PERAMBAN dengan mode ketat, lalu diubah menjadi PNG. SVG tidak pernah disisipkan ke halaman.
+// Diagram Mermaid dirender DI PERAMBAN dengan mode ketat, lalu diubah menjadi PNG. SVG hasil tidak kami sisipkan ke halaman dan
+// tidak dikirim ke server; Mermaid sendiri memakai elemen sementara di halaman saat mengukur dan merender.
 async function renderPng(source) {
   const mermaid = (await import('mermaid')).default
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', htmlLabels: false, flowchart: { htmlLabels: false }, class: { htmlLabels: false }, fontFamily: 'Arial, sans-serif', maxTextSize: MAX_DIAGRAM_CHARS, secure: ['securityLevel', 'startOnLoad', 'maxTextSize', 'htmlLabels', 'themeCSS', 'fontFamily'] })

@@ -461,6 +461,11 @@ async function main() {
     await P.select('#p-status', 'archived'); await sleep(800)
     await shot(P, 'admin-paper-filter-kosong', { desc: 'Paper pengguna: filter tanpa hasil (keadaan kosong)' })
 
+    // kode undangan (admin dan superadmin)
+    current = '/dashboard/admin/invites'
+    await P.goto(BASE + '/dashboard/admin/invites', { waitUntil: 'networkidle2' }); await P.waitForSelector('#iv-count')
+    await fullAudit(P, current, 'admin-undangan', { desc: 'Kode undangan (buat dan daftar)', loggedIn: true })
+
     // harga paket (superadmin)
     current = '/dashboard/admin/plans'
     await P.goto(BASE + '/dashboard/admin/plans', { waitUntil: 'networkidle2' }); await P.waitForSelector('#pl-pro-pm')

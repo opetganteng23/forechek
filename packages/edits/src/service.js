@@ -86,7 +86,7 @@ function createEditService({ current, store, versions, refs, log = async () => {
       if (m && (!had || had[1] !== m[1])) throw fail('DANGEROUS_LATEX', 'Usulan memuat perintah LaTeX berbahaya (' + m[0] + '); ditolak.')
       if (!balanced(after)) throw fail('STRUCTURE_CHANGED', 'Usulan memuat \\begin/\\end yang tidak seimbang; ditolak.')
     }
-    if ((after.match(/^\s*```/gm) || []).length % 2) throw fail('STRUCTURE_CHANGED', 'Usulan memuat pagar kode yang tidak tertutup; ditolak.')
+    if ((after.match(/^[^\S\r\n\u2028\u2029]*```/gm) || []).length % 2) throw fail('STRUCTURE_CHANGED', 'Usulan memuat pagar kode yang tidak tertutup; ditolak.')
     const h0 = headingsOf(cur.version.source, cur.version.format)
     const h1 = headingsOf(newSource, cur.version.format)
     if (h0.length !== h1.length || h0.some((h, i) => h !== h1[i])) throw fail('STRUCTURE_CHANGED', 'Usulan mengubah struktur naskah (bagian/subbagian bertambah atau hilang). Pertahankan semua subbagian atau ajukan usulan terpisah.')

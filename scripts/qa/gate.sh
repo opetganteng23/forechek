@@ -127,6 +127,7 @@ if ! grep -q "^SIAP" "$RUN/mongo.log"; then say "MongoDB uji tidak siap: $(tail 
 
 stage lint lint 300 npm run lint
 stage unit unit 900 npm test
+stage fuzz unit 900 node --test scripts/qa/fuzz/run.test.js
 if ! stage build build 900 npm run build; then
   say "Build gagal: e2e, proxy, UI, dan audit DILEWATI."
 else
@@ -134,6 +135,13 @@ else
     server "$PORT" "e2e-$s" || { FAILED=$((FAILED + 1)); continue; }
     stage "e2e-$s" test 600 env BASE_URL="http://localhost:$PORT" node "scripts/e2e/$s.js"
   done
+
+  # REGISTRATION_MODE kosong: server memakai default produksi (invite)
+  if REGISTRATION_MODE= server "$PORT" e2e-pengaman; then
+    stage e2e-pengaman test 600 env BASE_URL="http://localhost:$PORT" node scripts/e2e/pengaman.js
+  else
+    FAILED=$((FAILED + 1))
+  fi
 
   if server "$PORT2" proxy-false false && server "$PORT" proxy-true true; then
     stage proxy-false test 300 env BASE_URL="http://localhost:$PORT2" EXPECT_TRUST=false node scripts/e2e/proxy.js
@@ -147,6 +155,12 @@ else
     server "$PORT" "$s" || { FAILED=$((FAILED + 1)); continue; }
     stage "$s" test 600 env BASE_URL="http://localhost:$PORT" node "scripts/qa/$s.js"
   done
+
+  if REGISTRATION_MODE= server "$PORT" pengaman-ui; then
+    stage pengaman-ui test 600 env BASE_URL="http://localhost:$PORT" node scripts/qa/pengaman-ui.js
+  else
+    FAILED=$((FAILED + 1))
+  fi
 
   if server "$PORT" audit; then
     stage ui-audit audit 1800 env BASE_URL="http://localhost:$PORT" node scripts/qa/ui-audit.js

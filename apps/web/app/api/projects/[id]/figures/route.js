@@ -1,6 +1,7 @@
 import { AppError } from '@publication-prepare/core'
 import { withApi, readBytes, created } from '../../../../../lib/api'
 import { figureService } from '../../../../../lib/figureService'
+import { requireVerifiedEmail } from '../../../../../lib/verified'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,6 +10,7 @@ export const GET = withApi(async ({ session, params }) => (await figureService()
 // Unggah satu gambar PNG atau JPEG (badan biner, nama di header x-file-name).
 export const POST = withApi(
   async ({ request, session, params }) => {
+    await requireVerifiedEmail(session.user.id)
     const bytes = await readBytes(request, 5 * 1024 * 1024).catch((err) => {
       if (err && err.code === 'PAYLOAD_TOO_LARGE') throw new AppError('PAYLOAD_TOO_LARGE', 'Gambar maksimal 5 MB')
       throw err

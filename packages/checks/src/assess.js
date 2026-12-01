@@ -60,10 +60,12 @@ async function callJudge({ provider, model, c, sections, maxTokens = 700, usageS
     if (ev.type === 'text_delta') text += ev.text
     else if (ev.type === 'message_end' && usageSink && ev.usage) for (const k of Object.keys(usageSink)) usageSink[k] += ev.usage[k] || 0
   }
-  const m = /\{[\s\S]*\}/.exec(text)
-  if (!m) return null
+  // dari "{" pertama sampai "}" terakhir (linear)
+  const from = text.indexOf('{')
+  const to = text.lastIndexOf('}')
+  if (from < 0 || to < from) return null
   try {
-    return JSON.parse(m[0])
+    return JSON.parse(text.slice(from, to + 1))
   } catch {
     return null
   }

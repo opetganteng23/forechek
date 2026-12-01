@@ -423,3 +423,24 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 - Aturan tampilan melarang karakter panah pada teks yang terlihat. Sintaks panah Mermaid memuatnya, dan sumber diagram hasil impor tampil di editor. Pemindai teks TIDAK dilonggarkan; impor draw.io menulis hubungan berarah sebagai `--o` (ujung lingkaran). Ekspor draw.io membaca `--o` maupun panah yang diketik pengguna sebagai hubungan berarah.
 - Pilihan lain bila pemilik mengizinkan panah pada sumber diagram: pakai panah biasa dengan satu pengecualian sempit pada pemindai.
 - Impor dibatasi 100 kotak dan 150 garis dan dipotong agar muat dalam batas diagram (5.000 karakter, 200 baris), dengan peringatan.
+
+## D18 - Pengamanan produksi (branch feature/pengamanan-produksi)
+
+### D18-01 - Pendaftaran memakai undangan secara bawaan di produksi
+- `REGISTRATION_MODE=open|invite`. Kosong atau tidak dikenal di produksi berarti `invite`. Kode 16 karakter, sekali pakai, hanya hash yang disimpan, dibuat admin di menu Undangan (berlaku 1 sampai 90 hari).
+- Kode diklaim sebelum email diperiksa dan tetap terpakai untuk email yang sudah terdaftar, agar keberadaan akun tidak bocor.
+- Pada mode undangan, akun BARU tidak dapat dibuat lewat Google; akun lama tetap bisa masuk.
+
+### D18-02 - Email terverifikasi wajib untuk unggah gambar dan fitur AI
+- Berlaku untuk chat, laporan kesiapan, ekstraksi aturan, draf pemandu, dan unggah gambar, tanpa bergantung pada `REQUIRE_EMAIL_VERIFICATION`. Verifikasi referensi (juri klaim hanya dipakai dari chat) tidak diwajibkan.
+
+### D18-03 - Kuota gambar
+- 25 MB per akun (batas per paper 40 MB dihapus karena tidak pernah tercapai). Batas total seluruh akun bawaan 500 MB, diubah superadmin di halaman Harga paket. Pilihan 500 MB PERLU DITINJAU pemilik terhadap ruang disk.
+
+### D18-04 - Audit regex dan uji fuzz di gerbang
+- `scripts/qa/regex-scan.js` menyerang semua regex di packages dan apps; `scripts/qa/fuzz/run.test.js` memanggil tiap fungsi teks publik dengan teks jahat 100 KB. Fungsi ekspor baru yang belum didaftarkan menggagalkan gerbang.
+- Pola yang melewati 250 ms diukur ulang pada seperempat ukuran: diterima hanya bila tumbuh linear (kurang dari 8 kali) dan di bawah 3 detik pada 100 KB. Ambang waktu mutlak semula gagal palsu di mesin lambat (baterai) pada pola berbatas 200 sampai 600 karakter.
+- Beda perilaku yang disengaja: label garis Mermaid yang hanya berisi spasi tidak lagi dikenali; penanda tag pada `<w:cols>`, `<w:fldSimple>`, dan `<w:instrText>` tidak lagi melintasi karakter "<" (hanya mungkin pada XML tidak sah atau CDATA); nilai env berbentuk "<a<b>" dikenali sedikit berbeda sebagai contoh isian.
+
+### D18-05 - Pemeriksaan disk pada healthcheck
+- Ambang 85%. Kode keluar 2 untuk disk, 1 untuk aplikasi. `deploy.sh` dan `rollback.sh` mematikan pemeriksaan disk (`DISK_MAX_PCT=0`) agar disk penuh tidak memicu rollback.

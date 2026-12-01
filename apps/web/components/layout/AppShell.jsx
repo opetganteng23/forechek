@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
 import { useConfirm } from '../providers/ConfirmProvider'
 import Brand from './Brand'
+import VerifyBanner from './VerifyBanner'
 
 // Layout aplikasi: sidebar kiri tetap (desktop), topbar dengan nama pengguna dan menu, area konten. Mobile: sidebar menjadi menu.
 // Tidak ada animasi latar di dashboard.
@@ -37,6 +38,7 @@ export default function AppShell({ children }) {
     ? [
         { href: '/dashboard/admin/users', label: 'Pengguna', active: pathname.startsWith('/dashboard/admin/users') },
         { href: '/dashboard/admin/papers', label: 'Paper pengguna', active: pathname.startsWith('/dashboard/admin/papers') },
+        { href: '/dashboard/admin/invites', label: 'Undangan', active: pathname.startsWith('/dashboard/admin/invites') },
         ...(isSuper ? [{ href: '/dashboard/admin/plans', label: 'Harga paket', active: pathname.startsWith('/dashboard/admin/plans') }] : [])
       ]
     : []
@@ -123,7 +125,7 @@ export default function AppShell({ children }) {
           </nav>
         )}
 
-        <main id="konten" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main id="konten" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8"><VerifyBanner />{children}</main>
       </div>
     </div>
   )

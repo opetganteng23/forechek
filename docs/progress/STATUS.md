@@ -77,3 +77,6 @@ Anthropic (API nyata dan ID model), penyedia literatur nyata (OpenAlex/Crossref/
 
 ## Log perbaikan blok final (git log menyimpan rinciannya)
 BLOK 0 `.gitignore`, pemindaian rahasia (bersih); BLOK 1 A-K (F-02, parser, webhook, T6-05, T7-05, T7-06, CSP, audit, SDK, item kecil, lint); BLOK 2 rebrand Forechek; BLOK 3 paket deploy + preflight + ENV_CHECKLIST + DEPLOY; BLOK 4 QA akhir; BLOK 5 HANDOVER. Keputusan: D10-01..D10-08 di decision-log.
+
+## Pengamanan produksi (2026-12-01, cabang feature/pengamanan-produksi)
+Pendaftaran undangan, wajib verifikasi email untuk AI dan unggah gambar, kuota gambar, audit regex dan fuzz, pemeriksaan disk, tinjauan keamanan. Gerbang LULUS 38/38 (docs/qa/QA-QC-Report-Pengaman.md). BELUM di-commit dan BELUM di-deploy. Blok Caddy dan penghapusan berkas di server menunggu persetujuan.

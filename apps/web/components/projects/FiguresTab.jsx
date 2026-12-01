@@ -66,7 +66,7 @@ export default function FiguresTab({ projectId, revision, archived }) {
       <div className="card space-y-2 p-4">
         <label htmlFor="figure-file" className="block text-sm font-semibold text-ink">Unggah gambar</label>
         <input id="figure-file" ref={input} type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" className="block w-full text-sm" disabled={busy || archived} onChange={(e) => upload(e.target.files?.[0])} data-testid="figure-file" />
-        <p className="text-xs text-ink-faint">PNG atau JPEG, maksimal 5 MB, paling banyak {data.limits.count} gambar. Data kamera dan metadata lain dibuang saat diunggah. SVG tidak diterima.</p>
+        <p className="text-xs text-ink-faint">PNG atau JPEG, maksimal 5 MB, paling banyak {data.limits.count} gambar per paper dan total {Math.round(data.limits.userBytes / 1048576)} MB per akun. Data kamera dan metadata lain dibuang saat diunggah. SVG tidak diterima.</p>
       </div>
 
       <ChartEditor disabled={busy || archived} onSave={(file, altText) => act(async () => {
@@ -155,7 +155,7 @@ function Figure({ projectId, figure: f, busy, archived, onSave, onRemove, onDiag
         <a className="btn-secondary btn-sm" href={src} download={f.fileName}>Unduh</a>
         <button type="button" className="btn-secondary btn-sm" disabled={busy || archived} onClick={onRemove} data-testid="figure-delete">Hapus</button>
         {f.diagramSource && <button type="button" className="btn-secondary btn-sm" onClick={onDiagram} data-testid="figure-diagram">Buka sumber diagram</button>}
-        {/^\s*(flowchart|graph)\b/m.test(f.diagramSource) && <button type="button" className="btn-secondary btn-sm" onClick={downloadDrawio} data-testid="figure-drawio">Unduh draw.io</button>}
+        {/^[^\S\r\n\u2028\u2029]*(flowchart|graph)\b/m.test(f.diagramSource) && <button type="button" className="btn-secondary btn-sm" onClick={downloadDrawio} data-testid="figure-drawio">Unduh draw.io</button>}
         {copied && <span role="status" className="text-xs text-ink-faint">{copied}</span>}
       </div>
     </li>

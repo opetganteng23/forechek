@@ -10,10 +10,25 @@ const decode = (s) => s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (m,
   return ENT[k.toLowerCase()] ?? m
 })
 
+// Sama dengan html.split(/(<[^>]*>)/) tetapi linear untuk banyak "<" tanpa penutup.
+function splitTags(html) {
+  const out = []
+  let from = 0
+  for (;;) {
+    const open = html.indexOf('<', from)
+    const close = open < 0 ? -1 : html.indexOf('>', open)
+    if (close < 0) break
+    out.push(html.slice(from, open), html.slice(open, close + 1))
+    from = close + 1
+  }
+  out.push(html.slice(from))
+  return out
+}
+
 // HTML -> [{ type: 'heading'|'para'|'list'|'table', level, text, boldOnly, rows }]
 function parseHtml(html) {
   const blocks = []
-  const tokens = html.split(/(<[^>]*>)/)
+  const tokens = splitTags(html)
   let cur = null
   const lists = []
   let table = null

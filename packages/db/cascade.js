@@ -20,6 +20,7 @@ const TargetSource = require('./models/TargetSource')
 const TargetRuleSet = require('./models/TargetRuleSet')
 const CoachDraft = require('./models/CoachDraft')
 const Figure = require('./models/Figure')
+const InviteCode = require('./models/InviteCode')
 
 // Data turunan sebuah proyek (tanpa dokumen Project dan versi naskah).
 async function deleteProjectData(userId, projectId) {
@@ -58,6 +59,8 @@ async function deleteAccountCompletely(userId) {
   await User.updateOne({ _id: userId }, { $set: { isActive: false, sessionsValidAfter: new Date() } })
   const projects = await Project.countDocuments({ userId })
   await Promise.all(USER_SCOPED.map((M) => M.deleteMany({ userId })))
+  // kode undangan tetap terpakai (tidak dapat dipakai lagi), hanya tautan ke akun yang dilepas
+  await InviteCode.updateMany({ usedBy: userId }, { $unset: { usedBy: 1 } })
   const r = await User.deleteOne({ _id: userId })
   await new Promise((resolve) => setTimeout(resolve, 250))
   await Promise.all(USER_SCOPED.map((M) => M.deleteMany({ userId })))

@@ -15,7 +15,7 @@ function missingVars(env, groups) {
     if (!names) throw new Error(`Grup env tidak dikenal: ${g}`)
     for (const n of names) {
       const v = env[n]
-      if (v === undefined || v === '' || /^your-|<[^>]+>|x{5,}/i.test(String(v)) || /GANTI/.test(String(v))) missing.push(n) // placeholder dari .env.example bukan nilai
+      if (v === undefined || v === '' || /^your-|<[^<>]+>|x{5,}/i.test(String(v)) || /GANTI/.test(String(v))) missing.push(n) // placeholder dari .env.example bukan nilai
     }
   }
   return missing
@@ -39,6 +39,8 @@ function bootProblems(env = process.env, { hasModule } = {}) {
   if (prod && env.NEXTAUTH_URL && !/^https:\/\//.test(env.NEXTAUTH_URL)) warnings.push('NEXTAUTH_URL bukan https (cookie sesi aman membutuhkan HTTPS)')
   if (env.AI_PROVIDER === 'anthropic') errors.push(...missingVars(env, ['ai']).map((n) => `${n} belum diisi (AI_PROVIDER=anthropic)`))
   if (env.AI_PROVIDER === 'fake' && prod && env.AI_ALLOW_FAKE !== 'true') errors.push('AI_PROVIDER=fake di produksi membutuhkan AI_ALLOW_FAKE=true (provider palsu)')
+  if (env.REGISTRATION_MODE && !['open', 'invite'].includes(env.REGISTRATION_MODE)) errors.push('REGISTRATION_MODE harus tepat open atau invite')
+  if (prod && env.REGISTRATION_MODE === 'open') warnings.push('REGISTRATION_MODE=open: siapa pun dapat mendaftar; standar produksi adalah invite')
   // TRUST_PROXY wajib EKSPLISIT di produksi: tanpa itu semua klien berbagi satu bucket batas laju dan satu klien dapat mengunci login seluruh situs.
   if (env.TRUST_PROXY !== undefined && env.TRUST_PROXY !== '' && !['true', 'false'].includes(env.TRUST_PROXY)) errors.push('TRUST_PROXY harus tepat true atau false')
   else if (prod && (env.TRUST_PROXY === undefined || env.TRUST_PROXY === '')) errors.push('TRUST_PROXY belum diisi (wajib eksplisit true atau false di produksi)')

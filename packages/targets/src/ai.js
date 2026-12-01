@@ -76,10 +76,13 @@ function grounded(type, value, quote) {
 }
 
 function parseOutput(text) {
-  const m = /\{[\s\S]*\}/.exec(String(text || ''))
-  if (!m) return null
+  // dari "{" pertama sampai "}" terakhir (linear)
+  const s = String(text || '')
+  const from = s.indexOf('{')
+  const to = s.lastIndexOf('}')
+  if (from < 0 || to < from) return null
   try {
-    const out = JSON.parse(m[0])
+    const out = JSON.parse(s.slice(from, to + 1))
     return out && Array.isArray(out.rules) ? out.rules : null
   } catch {
     return null

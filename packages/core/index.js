@@ -12,5 +12,6 @@ module.exports = {
   ...require('./src/paymentWebhook'),
   ...require('./src/origin'),
   ...require('./src/reauth'),
-  ...require('./src/plans')
+  ...require('./src/plans'),
+  ...require('./src/registration')
 }

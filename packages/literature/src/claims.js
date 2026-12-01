@@ -59,10 +59,12 @@ function createLlmJudge({ provider, model, maxTokens = 400 }) {
     for await (const ev of provider.stream({ model, system, messages: [{ role: 'user', content: `<abstrak>${abstract}</abstrak>\n<klaim>${claim}</klaim>` }], tools: [], maxTokens })) {
       if (ev.type === 'text_delta') text += ev.text
     }
-    const m = /\{[\s\S]*\}/.exec(text)
-    if (!m) return null
+    // dari "{" pertama sampai "}" terakhir (linear)
+    const from = text.indexOf('{')
+    const to = text.lastIndexOf('}')
+    if (from < 0 || to < from) return null
     try {
-      return JSON.parse(m[0])
+      return JSON.parse(text.slice(from, to + 1))
     } catch {
       return null
     }

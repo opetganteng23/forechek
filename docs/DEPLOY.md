@@ -225,6 +225,13 @@ Arsip di `~/apps/forechek/backups/harian/` (folder 700, berkas 600), disimpan 7 
 
 **Memulihkan ke produksi** (hanya saat insiden, menimpa data): hentikan aplikasi (`pm2 stop forechek`), cadangkan keadaan sekarang, lalu `docker exec -i ailabs-deploy-mongo-1 mongorestore --archive --gzip --drop --nsInclude='forechek.*' < ARSIP`, jalankan `pm2 start forechek`. Perintah ini belum pernah diuji terhadap produksi.
 
+### Pemeriksaan disk (belum terpasang di server)
+[`healthcheck.sh`](../deploy/scripts/healthcheck.sh) gagal dengan kode 2 bila disk terpakai 85% atau lebih. Untuk server bersama:
+```
+*/30 * * * * HEALTH_URL=http://172.19.0.1:5021/api/health /usr/bin/env bash /home/ailolabs/apps/forechek/current/deploy/scripts/healthcheck.sh >> /home/ailolabs/apps/forechek/logs/health.log 2>&1
+```
+Belum ada pemberitahuan otomatis; hasilnya hanya masuk log.
+
 ### Email (diperiksa 2026-11-30)
 SMTP `smtp.gmail.com:587` (STARTTLS wajib), kredensial terisi, uji login berhasil tanpa mengirim email. `REQUIRE_EMAIL_VERIFICATION=false`: tautan verifikasi dikirim saat daftar, tetapi akun yang belum verifikasi tetap bisa masuk. Sebelum mengubahnya menjadi `true`: daftar satu akun nyata dan pastikan email diterima serta tautannya bekerja; ubah `shared/.env.local`, lalu `pm2 reload forechek --update-env`.
 

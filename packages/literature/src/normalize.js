@@ -19,7 +19,7 @@ function normalizeDoi(input) {
 }
 
 function stripTags(s) {
-  return String(s || '').replace(/<[^>]*>/g, ' ')
+  return String(s || '').replace(/<[^>]*(>|$)/g, (m, end) => (end ? ' ' : m)) // "<" tanpa penutup dibiarkan; linear
 }
 
 // Judul dinormalkan: huruf kecil, tanpa diakritik/tag/tanda baca, spasi tunggal.

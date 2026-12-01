@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs'
 import { dbConnect, User } from '@publication-prepare/db'
 import { sendVerificationEmail } from '@publication-prepare/mailer'
-import { normalizeEmail, validatePassword, validateName, generateToken } from '@publication-prepare/core'
+import { normalizeEmail, validatePassword, validateName, generateToken, registrationMode } from '@publication-prepare/core'
 import { withApi, readJson, enforceLimit, created } from '../../../../lib/api'
+import { claimInvite, attachInvite, releaseInvite } from '../../../../lib/inviteService'
 
 const PROFESSIONS = ['dosen', 'mahasiswa_s2', 'mahasiswa_s3', 'peneliti', 'lainnya']
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -22,6 +23,9 @@ export const POST = withApi(
         : undefined
 
     await dbConnect()
+    // Mode undangan: kode diklaim SEBELUM email diperiksa dan tetap terpakai untuk email yang sudah terdaftar, sehingga
+    // nasib kode tidak membocorkan keberadaan akun.
+    const invite = registrationMode(process.env) === 'invite' ? await claimInvite(body.inviteCode) : null
     // Respons SAMA untuk email baru dan email yang sudah terdaftar (QA-25: tidak membocorkan keberadaan akun). Hash tetap dihitung agar
     // waktu respons tidak membedakan. Pemilik akun lama tidak diubah; tidak ada email dikirim untuk percobaan duplikat.
     const passwordHash = await bcrypt.hash(password, 12)
@@ -42,8 +46,10 @@ export const POST = withApi(
       })
     } catch (err) {
       if (err?.code === 11000) return created(GENERIC) // balapan: email baru saja terdaftar
+      if (invite) await releaseInvite(invite)
       throw err
     }
+    if (invite) await attachInvite(invite, user._id)
 
     try {
       await sendVerificationEmail(user.email, user.name, token.raw)

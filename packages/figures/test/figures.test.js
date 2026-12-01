@@ -110,6 +110,8 @@ function setup() {
     insert: async (d) => { if (db.some((x) => mine(d.userId, d.projectId)(x) && x.stem === d.stem)) throw dup(); const doc = { ...d, id: `f${++seq}` }; db.push(doc); return doc },
     update: async (u, p, id, patch) => { const x = db.filter(mine(u, p)).find((y) => y.id === id); if (!x) return false; if (patch.stem && db.some((y) => y !== x && mine(u, p)(y) && y.stem === patch.stem)) throw dup(); Object.assign(x, patch); return true },
     remove: async (u, p, id) => { const i = db.findIndex((x) => mine(u, p)(x) && x.id === id); if (i < 0) return false; db.splice(i, 1); return true },
+    totalBytes: async () => db.reduce((n, x) => n + x.bytes, 0),
+    totalLimit: async () => Infinity,
     usage: async (u, p) => ({ count: db.filter(mine(u, p)).length, projectBytes: db.filter(mine(u, p)).reduce((n, x) => n + x.bytes, 0), userBytes: db.filter((x) => x.userId === u).reduce((n, x) => n + x.bytes, 0) })
   }
   const state = { status: 'active' }

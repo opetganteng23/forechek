@@ -46,7 +46,7 @@ async function convertDocx(buffer, { filename = '', limits } = {}) {
   if (Buffer.byteLength(html, 'utf8') > MAX_SOURCE_BYTES * 4) throw new AppError('PAYLOAD_TOO_LARGE', 'Isi dokumen terlalu panjang')
   // gaya Title ditandai dengan kelas; teruskan sebagai atribut isTitle
   const titles = []
-  html = html.replace(new RegExp(`<h1 class="${TITLE_MARK}">([\\s\\S]*?)</h1>`, 'g'), (m, inner) => { titles.push(inner.replace(/<[^>]*>/g, '')); return `<h1>${inner}</h1>` })
+  html = html.replace(new RegExp(`<h1 class="${TITLE_MARK}">([\\s\\S]*?)</h1>`, 'g'), (m, inner) => { titles.push(inner.replace(/<[^>]*(>|$)/g, (m, end) => (end ? '' : m))); return `<h1>${inner}</h1>` })
   const blocks = parseHtml(html)
   if (titles.length) {
     const i = blocks.findIndex((b) => b.type === 'heading' && b.level === 1)

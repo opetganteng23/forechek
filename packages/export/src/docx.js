@@ -161,7 +161,7 @@ function buildDocx({ project, version, references = [], figures = [], now = new 
     if (b.type === 'title') body.push(p(runs(b.text), 'Title'))
     else if (b.type === 'heading') body.push(p(runs(cite.replace(b.text)), `Heading${b.level}`))
     else if (b.type === 'li') body.push(p(runs(cite.replace(b.text)), 'ListParagraph', `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.ordered ? 2 : 1}"/></w:numPr>`))
-    else if (b.type === 'code') body.push(p(runs(b.text).replace(/<w:rPr>.*?<\/w:rPr>/g, ''), 'Code'))
+    else if (b.type === 'code') body.push(p(runs(b.text).replace(/<w:rPr>(?:(?!<w:rPr>).)*?<\/w:rPr>/g, ''), 'Code'))
     else if (b.type === 'table') {
       const cols = Math.max(...b.rows.map((r) => r.length))
       const border = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((s) => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join('')

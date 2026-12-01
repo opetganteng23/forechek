@@ -145,10 +145,17 @@ function convertMarkdown(source) {
   return { tex: `${[...head, ...out].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n\\end{document}\n`, warnings }
 }
 
+// Sama dengan /\{\{[^}]{0,1000}\}\}/ tetapi linear untuk banyak "{".
+function hasBracePlaceholder(line) {
+  const parts = line.split('}')
+  for (let i = 0; i + 2 < parts.length; i++) if (parts[i + 1] === '' && parts[i].slice(-1002).includes('{{')) return true
+  return false
+}
+
 // Placeholder yang belum terisi: [ISI ...], {{...}}, TODO-PUBPREP. Mengembalikan [{line, text}].
 function findPlaceholders(tex) {
   const found = []
-  tex.split('\n').forEach((l, i) => { if (/\[ISI [^\]]{1,500}\]|\{\{[^}]{0,1000}\}\}|TODO-PUBPREP/.test(l)) found.push({ line: i + 1, text: l.trim().slice(0, 140) }) })
+  tex.split('\n').forEach((l, i) => { if (/\[ISI [^\]]{1,500}\]|TODO-PUBPREP/.test(l) || hasBracePlaceholder(l)) found.push({ line: i + 1, text: l.trim().slice(0, 140) }) })
   return found
 }
 

@@ -62,7 +62,7 @@ log "pm2 startOrReload"
 pm2 save >/dev/null 2>&1 || true
 
 log "healthcheck"
-if RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh"; then
+if DISK_MAX_PCT=0 RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh"; then
   log "BERHASIL: rilis $TS aktif (commit ${COMMIT:0:8})"
 else
   echo "[deploy] healthcheck GAGAL" >&2
@@ -70,7 +70,7 @@ else
     echo "[deploy] rollback otomatis ke $PREV" >&2
     ln -sfn "$PREV" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current"
     ( cd "$ROOT/current" && FORECHEK_ROOT="$ROOT" pm2 startOrReload ecosystem.config.js --update-env )
-    RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh" || echo "[deploy] PERINGATAN: rilis sebelumnya pun tidak sehat; periksa log pm2 dan MongoDB" >&2
+    DISK_MAX_PCT=0 RETRIES=10 SLEEP_SEC=3 "$HERE/healthcheck.sh" || echo "[deploy] PERINGATAN: rilis sebelumnya pun tidak sehat; periksa log pm2 dan MongoDB" >&2
   fi
   exit 1
 fi
