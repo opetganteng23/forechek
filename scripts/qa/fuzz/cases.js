@@ -17,7 +17,7 @@ const attempt = (...calls) => { for (const call of calls) { try { call() } catch
 
 // Fungsi yang BENAR bila menolak teks 100 KB (pemeriksa masukan atau pembaca berkas); sisanya wajib berjalan sampai selesai.
 const REJECT_OK = new Set([
-  'core/src/ids.js:assertObjectId', 'core/src/plans.js:validatePlanSettings', 'core/src/validators.js:hashToken', 'core/src/validators.js:normalizeEmail', 'core/src/validators.js:validatePassword',
+  'core/src/ids.js:assertObjectId', 'core/src/checkout.js:ownOrder', 'core/src/checkout.js:createCheckout', 'core/src/checkout.js:cancelCheckout', 'core/src/checkout.js:validTestPrice', 'core/src/plans.js:validatePlanSettings', 'core/src/validators.js:hashToken', 'core/src/validators.js:normalizeEmail', 'core/src/validators.js:validatePassword',
   'export/src/zip.js:readZip', 'importer/src/zipread.js:readZip', 'importer/src/docxGuard.js:guardDocx', 'literature/src/search.js:validateSearch', 'literature/src/verify.js:validateInput',
   'manuscript/src/validate.js:validateProjectInput', 'manuscript/src/validate.js:validateSaveInput', 'venues/src/schema.js:assertValidVenueProfile'
 ])
@@ -51,6 +51,16 @@ const CASES = {
     insertSection: (f, s) => { f(s, 'markdown', parseOf(s), 'Pendahuluan', s.slice(0, 20000)); f(s, 'latex', parseOf(s, 'latex'), 'Abstrak', s.slice(0, 20000)) },
     systemPrompt: (f, s) => f({ heading: { indonesia: s } }, 'indonesia')
   },
+  'core/src/checkout.js': {
+    offersFrom: (f, s) => f({ plans: { pro: { name: s, priceMonthlyIdr: 1, priceYearlyIdr: 1 }, institutional: { name: s, priceYearlyIdr: 1 } } }, { testPrice: 5000, isSuperAdmin: true }),
+    publicOrder: (f, s) => f({ gatewayOrderId: s, status: 'pending', review: s }),
+    ownOrder: (f, s) => f({ findOne: async () => ({}) }, 'u', s),
+    createCheckout: (f, s) => f({ user: { id: 'u', name: s }, input: { plan: s }, offers: [], Payment: {}, gateway: {} }),
+    cancelCheckout: (f, s) => f({ userId: 'u', orderId: s, Payment: { findOne: async () => null }, gateway: {} }),
+    validTestPrice: (f, s) => f(s)
+  },
+  'core/src/midtrans.js': { midtransConfig: (f, s) => f({ MIDTRANS_FAKE_URL: s, MIDTRANS_ALLOW_FAKE: 'true', MIDTRANS_SERVER_KEY: s }) },
+  'core/src/paymentWebhook.js': { outcomeOf: (f, s) => f({ transaction_status: s, fraud_status: s }) },
   'core/src/ids.js': { asString: (f, s) => f(s), isObjectId: (f, s) => f(s), assertObjectId: (f, s) => f(s) },
   'core/src/logger.js': { redact: (f, s) => f({ authorization: s, nested: { [s.slice(0, 100)]: s } }) },
   'core/src/origin.js': { isSameOrigin: (f, s) => f({ origin: s, host: s, forwardedHost: s, forwardedProto: s, trustProxy: true, allowed: [s] }) },
@@ -148,6 +158,8 @@ const SKIP = {
   'core/src/ids.js': { ownedFilter: NOT_TEXT },
   'core/src/logger.js': { createLogger: NOT_TEXT },
   'core/src/oauth.js': { googleLinkUpdate: NOT_TEXT },
+  'core/src/checkout.js': { newOrderId: NOT_TEXT },
+  'core/src/midtrans.js': { createGateway: 'klien jaringan' },
   'core/src/payments.js': { verifyMidtransSignature: 'membandingkan tanda tangan; tanpa pengolahan teks' },
   'core/src/paymentWebhook.js': { processMidtransNotification: SERVICE },
   'core/src/plans.js': { defaultPlanSettings: 'membaca konfigurasi server', quotaFromSettings: NOT_TEXT, isAdminRole: NOT_TEXT, isSuperAdminRole: NOT_TEXT },

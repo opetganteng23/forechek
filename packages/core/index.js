@@ -13,5 +13,7 @@ module.exports = {
   ...require('./src/origin'),
   ...require('./src/reauth'),
   ...require('./src/plans'),
-  ...require('./src/registration')
+  ...require('./src/registration'),
+  ...require('./src/midtrans'),
+  ...require('./src/checkout')
 }

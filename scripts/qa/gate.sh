@@ -13,8 +13,9 @@ cd "$ROOT" || exit 2
 PORT=${GATE_PORT:-3100}
 PORT2=${GATE_PORT2:-3101}
 DBPORT=${GATE_DB_PORT:-27099}
-E2E="admin superadmin trial hardening edits report references chat indicators webhook tahap9 tahap10 tahap11 tahap12 tahap13 tahap14"
-UI="ui_admin ui_main ui_chat ui_refs ui_report ui_edits ui_indicators tahap9-ui tahap10-ui tahap11-ui tahap12-ui tahap13-ui tahap14-ui"
+export FAKE_MIDTRANS_PORT=${FAKE_MIDTRANS_PORT:-3199} # Midtrans tiruan untuk uji pembayaran
+E2E="admin superadmin trial hardening edits report references chat indicators webhook pembayaran tahap9 tahap10 tahap11 tahap12 tahap13 tahap14"
+UI="ui_admin ui_main ui_chat ui_refs ui_report ui_edits ui_indicators tahap9-ui tahap10-ui tahap11-ui tahap12-ui tahap13-ui tahap14-ui pembayaran-ui"
 
 RUN="$ROOT/.qa-out/gate/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$RUN" || exit 2
@@ -102,7 +103,7 @@ cleanup() {
 }
 
 # ---- prasyarat: gagal lebih awal, dan jangan pernah menghentikan proses milik pihak lain
-for p in "$PORT" "$PORT2" "$DBPORT"; do
+for p in "$PORT" "$PORT2" "$DBPORT" "$FAKE_MIDTRANS_PORT"; do
   if listening "$p"; then say "Port $p sedang dipakai. Hentikan prosesnya atau pilih port lain."; exit 2; fi
 done
 if ls apps/web/.env.local apps/web/.env.production apps/web/.env.production.local apps/web/.env >/dev/null 2>&1; then

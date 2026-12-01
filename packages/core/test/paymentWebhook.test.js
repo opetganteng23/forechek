@@ -38,7 +38,8 @@ function env({ amount = 99000, plan = 'pro_monthly', status = 'pending', endDate
   return { payment, user, Payment, User, ext: () => extensions }
 }
 const body = (o = {}) => ({ order_id: 'ORD-1', status_code: '200', gross_amount: '99000.00', transaction_status: 'settlement', payment_type: 'bank_transfer', ...o })
-const run = (e, b) => processMidtransNotification({ body: b, Payment: e.Payment, User: e.User, now: () => NOW })
+// cek ulang status ke Midtrans (tiruan): menjawab sama dengan notifikasinya
+const run = (e, b) => processMidtransNotification({ body: b, Payment: e.Payment, User: e.User, now: () => NOW, fetchStatus: async () => b })
 
 test('settlement sah: pembayaran paid dan langganan diperpanjang tepat 30 hari', async () => {
   const e = env()

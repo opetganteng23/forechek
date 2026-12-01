@@ -62,3 +62,16 @@ apps/*/.env.*
 !apps/*/.env.example
 .pm2/
 uploads/
+
+# Berkas kunci, sertifikat, dan kredensial (jangan pernah di-commit)
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+*credentials*.json
+akun.txt

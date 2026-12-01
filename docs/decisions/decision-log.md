@@ -444,3 +444,23 @@ Impor dibaca sebagai pratinjau dan teks terstruktur (Markdown); pengguna meninja
 
 ### D18-05 - Pemeriksaan disk pada healthcheck
 - Ambang 85%. Kode keluar 2 untuk disk, 1 untuk aplikasi. `deploy.sh` dan `rollback.sh` mematikan pemeriksaan disk (`DISK_MAX_PCT=0`) agar disk penuh tidak memicu rollback.
+
+## D19 - Pembayaran (2026-12-01)
+
+### D19-01 - Jumlah, nomor pesanan, dan pemilik hanya dari server
+- Badan pembuatan pesanan hanya memuat paket. Harga dibaca dari database pada tiap permintaan. Satu pesanan tertunda per pengguna per paket (indeks unik). Batas 10 per 10 menit. Email terverifikasi diwajibkan.
+
+### D19-02 - Aktivasi hanya lewat webhook terverifikasi dan terkonfirmasi
+- Tanda tangan, jumlah, lalu cek ulang status ke API Midtrans; bila tidak terkonfirmasi dijawab 503. Pembaruan langganan idempoten per nomor pesanan.
+
+### D19-03 - Harga paket Institusi memakai harga TAHUNAN. PERLU DITINJAU pemilik
+- Sebelumnya paket Institusi ditagih memakai harga bulanan tetapi aktif 365 hari. Kini ditagih memakai harga tahunan; bila harga tahunan kosong, paket tidak dijual.
+
+### D19-04 - Refund atau batal sesudah lunas tidak mencabut paket otomatis. PERLU DITINJAU pemilik
+- Pesanan ditandai untuk diperiksa; superadmin mencabut paket dari menu Pengguna.
+
+### D19-05 - Paket uji
+- Hanya superadmin, harga 1.000 sampai 100.000 diatur di halaman Paket (bukan harga publik), masa 1 hari, tidak menurunkan paket Institusi yang aktif.
+
+### D19-06 - Pustaka midtrans-client dihapus
+- Diganti klien kecil berbasis fetch dengan batas waktu, tanpa mengikuti pengalihan, dan tanpa meneruskan pesan penyedia. Alamat tiruan untuk uji hanya di mode sandbox, dengan izin eksplisit, ke mesin sendiri.

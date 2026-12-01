@@ -32,6 +32,7 @@ export default function AppShell({ children }) {
   const items = [
     { href: '/dashboard', label: 'Beranda', active: pathname === '/dashboard' },
     { href: '/dashboard/projects', label: 'Paper', active: pathname.startsWith('/dashboard/projects') },
+    { href: '/dashboard/billing', label: 'Paket', active: pathname.startsWith('/dashboard/billing') },
     { href: '/dashboard/account', label: 'Akun', active: pathname.startsWith('/dashboard/account') },
   ]
   const adminItems = isAdmin

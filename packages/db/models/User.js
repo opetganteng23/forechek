@@ -17,6 +17,8 @@ const UserSchema = new mongoose.Schema(
       startDate: Date,
       endDate: Date,
       isActive: { type: Boolean, default: false },
+      // order_id yang sudah diterapkan ke langganan: aktivasi pembayaran aman diulang
+      appliedOrders: { type: [String], default: undefined },
       // Legacy (alur analisis lama). Digantikan oleh `usage` di bawah; dipertahankan agar data lama tetap terbaca.
       analysisQuota: { type: Number, default: 2 },
       analysisUsed: { type: Number, default: 0 }

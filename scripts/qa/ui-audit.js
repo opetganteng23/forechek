@@ -194,7 +194,10 @@ async function auditButtons(P, where) {
     const before = P.url()
     const formInvalid = await el.evaluate((b) => { const f = b.closest('form'); return !!(f && b.type !== 'button' && !f.noValidate && !f.checkValidity()) })
     const fileInput = await el.evaluate((b) => /Muat berkas/.test(b.innerText) && !!document.querySelector('input[type=file]'))
-    await el.click().catch(() => {})
+    // tombol dibawa ke tengah layar dulu: di tepi atas ia tertutup header lengket sehingga klik mengenai header
+    await el.evaluate((b) => b.scrollIntoView({ block: 'center', inline: 'center' })).catch(() => {})
+    let clickError = ''
+    await el.click().catch((e) => { clickError = String(e.message).slice(0, 120) })
     await sleep(600)
     P.off('request', onReq)
     const mut = await P.evaluate(() => window.__mut || 0)
@@ -202,7 +205,12 @@ async function auditButtons(P, where) {
     const urlChanged = P.url() !== before
     const effect = mut > 0 || reqs > 0 || dlg || urlChanged || formInvalid || fileInput
     if (dlg) stats.dialogs++
-    if (!effect) { stats.noEffect++; issue(where, 'tombol-tanpa-efek', `"${next.text || next.aria}"`) }
+    if (!effect) {
+      // diagnosis saja (tidak mengubah penilaian): keadaan tombol saat diklik
+      const why = await el.evaluate((b) => { const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { terpasang: b.isConnected, nonaktif: Boolean(b.disabled), teks: b.innerText.trim().slice(0, 30), kotak: [r.x, r.y, r.width, r.height].map(Math.round), diAtasnya: top === b ? 'tombol itu sendiri' : top ? `${top.tagName} ${String(top.className).slice(0, 60)}` : 'di luar layar', baris: (b.closest('tr')?.innerText || '').replace(/\s+/g, ' ').slice(0, 120) } }).catch((e) => ({ galat: String(e.message).slice(0, 100) }))
+      console.log('DIAGNOSIS tombol-tanpa-efek', JSON.stringify({ tombol: next.text || next.aria, galatKlik: clickError, ...why }))
+      stats.noEffect++; issue(where, 'tombol-tanpa-efek', `"${next.text || next.aria}"`)
+    }
     if (dlg) await closeDialog(P)
     if (urlChanged) { await P.goto(startUrl, { waitUntil: 'networkidle2' }).catch(() => {}); await sleep(300); tested.clear(); /* DOM baru: lanjut dari awal, kunci sudah dihitung sekali */ break }
     if (await dialogOpen(P)) await closeDialog(P)
@@ -460,6 +468,11 @@ async function main() {
     await shot(P, 'admin-paper-cari-pemilik', { desc: 'Paper pengguna: pencarian berdasarkan email pemilik' })
     await P.select('#p-status', 'archived'); await sleep(800)
     await shot(P, 'admin-paper-filter-kosong', { desc: 'Paper pengguna: filter tanpa hasil (keadaan kosong)' })
+
+    // paket dan pembayaran (tanpa harga: kartu paket uji superadmin)
+    current = '/dashboard/billing'
+    await P.goto(BASE + '/dashboard/billing', { waitUntil: 'networkidle2' }); await P.waitForSelector('#uji-harga')
+    await fullAudit(P, current, 'paket-pembayaran', { desc: 'Paket dan pembayaran (superadmin)', loggedIn: true })
 
     // kode undangan (admin dan superadmin)
     current = '/dashboard/admin/invites'

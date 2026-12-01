@@ -2,6 +2,7 @@
 // MIDTRANS_SERVER_KEY=dummy-e2e-key (nilai palsu). Untuk uji "tanpa kunci": jalankan server tanpa variabel itu.
 const crypto = require('node:crypto')
 const { BASE, connectDb, makeUser, check, finish } = require('./lib')
+const { startFakeMidtrans } = require('./fake-midtrans')
 
 const KEY = process.env.E2E_MIDTRANS_KEY || 'dummy-e2e-key'
 const mode = process.argv[2] || 'with-key'
@@ -11,10 +12,12 @@ const post = (b, raw) =>
 
 ;(async () => {
   const { mc, db } = await connectDb()
+  const gw = await startFakeMidtrans() // server mengecek ulang status sebelum mengaktifkan
   const U = await makeUser(db, 'pay', { trial: true })
   const orderId = `PUB-${U.id}-${Date.now()}`
   await db.collection('payments').insertOne({ userId: U.id, plan: 'pro_monthly', amount: 99000, status: 'pending', paymentGateway: 'midtrans', gatewayOrderId: orderId, createdAt: new Date(), updatedAt: new Date() })
   const body = { order_id: orderId, status_code: '200', gross_amount: '99000.00', transaction_status: 'settlement', payment_type: 'bank_transfer' }
+  gw.set(orderId, body)
   const plan = async () => (await db.collection('users').findOne({ _id: U.id })).subscription.plan
 
   if (mode === 'no-key') {
@@ -45,6 +48,7 @@ const post = (b, raw) =>
     const order2 = `PUB-${U.id}-${Date.now()}-2`
     await db.collection('payments').insertOne({ userId: U.id, plan: 'pro_monthly', amount: 99000, status: 'pending', paymentGateway: 'midtrans', gatewayOrderId: order2, createdAt: new Date(), updatedAt: new Date() })
     const b2 = { ...body, order_id: order2 }
+    gw.set(order2, b2)
     const endBefore = +(await db.collection('users').findOne({ _id: U.id })).subscription.endDate
     const rs = await Promise.all(Array.from({ length: 12 }, () => post({ ...b2, signature_key: sign(b2, KEY) })))
     const endAfter = +(await db.collection('users').findOne({ _id: U.id })).subscription.endDate
@@ -59,6 +63,7 @@ const post = (b, raw) =>
   }
   await db.collection('payments').deleteOne({ gatewayOrderId: orderId })
   await mc.close()
+  await gw.close()
   finish()
 })().catch((e) => {
   console.error('FATAL', e)
