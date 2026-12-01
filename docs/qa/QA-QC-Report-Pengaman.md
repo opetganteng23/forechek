@@ -1,6 +1,6 @@
 # Laporan QA/QC: pengamanan produksi
 
-Tanggal: 2026-12-01. Cabang: `feature/pengamanan-produksi` di atas `6767b65`. **Belum di-commit, belum di-push, belum di-deploy.** Keputusan: D18 di [decision-log](../decisions/decision-log.md). Tinjauan keamanan: [Security-Review-2026-12-01](Security-Review-2026-12-01.md).
+Tanggal: 2026-12-01. Cabang: `feature/pengamanan-produksi` di atas `6767b65`. Saat gerbang dijalankan belum di-commit; sesudahnya di-commit (`817aa00`), di-push, dan di-deploy (bagian 10). Keputusan: D18 di [decision-log](../decisions/decision-log.md). Tinjauan keamanan: [Security-Review-2026-12-01](Security-Review-2026-12-01.md).
 
 ## 1. Gerbang penuh
 
@@ -111,3 +111,7 @@ Total usulan sekitar 753 MB; pemakaian turun ke sekitar 92%. **Ini tidak cukup u
 | O-48 | P2 | Autentikasi MongoDB belum diterapkan; repo publik memuat catatannya. |
 | O-45 | P3 | `img-src https:` pada CSP. |
 | O-32, O-39, O-43 | P2/P3 | JPEG hanya struktur; Word belum diuji di Word asli; ekspor di proses utama. |
+
+## 10. Rilis produksi (disetujui pemilik)
+
+Rilis `20261201-103647` dari `817aa00`, cadangan database dibuat lebih dulu. Pangkas rilis lama **dilewati** (penghapusan belum disetujui): tiga rilis tersimpan, disk naik ke 95% (sisa 3,5 GB). Sesudah aktif: health 200; rute admin baru 401 tanpa sesi; halaman daftar meminta kode; pendaftaran tanpa kode ditolak 403 dari luar. Satu akun (superadmin, terverifikasi), belum ada kode undangan. Alur sesudah login, email, dan AI di produksi TIDAK DIVERIFIKASI. Caddyfile tidak diubah.

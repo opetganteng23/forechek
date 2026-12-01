@@ -45,3 +45,4 @@ Pengguna dapat menghapus akun sendiri (`DELETE /api/account`). Untuk permintaan 
 | Rollback tag N-1 | - | BELUM DIUJI | - |
 | Rilis manual server bersama | 2026-12-01 | LULUS | Rilis 20261201-055353 (perbaikan O-38) lalu 20261201-055719 (Tahap 10 sampai 14). Cadangan dibuat sebelum tiap rilis. Rilis kedua: koneksi SSH terputus sesudah build selesai, aktivasi dilanjutkan terpisah; produksi tetap melayani rilis lama selama jeda. Sesudahnya health 200, rute baru 401 tanpa sesi, 2 rilis disimpan, disk 93% (sisa 4,6 GB) |
 | Alert health/5xx | - | BELUM DIUJI | - |
+| Rilis manual server bersama | 2026-12-01 | LULUS | Rilis 20261201-103647 (pengamanan produksi). Tanpa pangkas rilis lama; disk 95%, sisa 3,5 GB. Rollback: 20261201-055719 (pendaftaran kembali terbuka dan syarat verifikasi hilang) |
