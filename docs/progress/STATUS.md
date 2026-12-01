@@ -82,4 +82,4 @@ BLOK 0 `.gitignore`, pemindaian rahasia (bersih); BLOK 1 A-K (F-02, parser, webh
 Pendaftaran undangan, wajib verifikasi email untuk AI dan unggah gambar, kuota gambar, audit regex dan fuzz, pemeriksaan disk, tinjauan keamanan. Gerbang LULUS 38/38 (docs/qa/QA-QC-Report-Pengaman.md). Di-commit (817aa00) dan di-deploy 2026-12-01 (rilis 20261201-103647) atas persetujuan pemilik. Penghapusan berkas disetujui dan dilakukan (disk 92%). Blok Caddy MASIH menunggu persetujuan.
 
 ## Pembayaran (2026-12-01)
-Kode di repo lokal, BELUM di-commit (kecuali catatan operasional), BELUM di-deploy: pembuatan pesanan diperkeras, webhook dengan cek ulang status, halaman Paket, paket uji superadmin. Kunci Midtrans produksi sudah ada di env server, tetapi rilis produksi masih memakai kode pembayaran LAMA: jangan isi harga publik. Prosedur pembelian uji: docs/ops/RUNBOOK.md bagian 7.
+Di-commit (81fc228) dan di-deploy atas persetujuan pemilik (rilis 20261201-130010): pembuatan pesanan diperkeras, webhook dengan cek ulang status, halaman Paket, paket uji superadmin. Gerbang 40/40. Harga publik MASIH KOSONG dan jangan diisi sebelum pembelian uji (docs/ops/RUNBOOK.md bagian 7) lulus.

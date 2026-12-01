@@ -51,7 +51,7 @@ Pengguna dapat menghapus akun sendiri (`DELETE /api/account`). Untuk permintaan 
 
 ## 7. Pembayaran: satu pembelian uji di produksi
 
-Status: **BELUM PERNAH dijalankan.** Prosedur ini hanya berlaku sesudah rilis yang memuat halaman **Paket** (`/dashboard/billing`) di-deploy. Jangan isi harga publik di menu Harga paket sebelum prosedur ini lulus.
+Status: **BELUM PERNAH dijalankan.** Halaman **Paket** (`/dashboard/billing`) sudah di-deploy pada rilis 20261201-130010 (2026-12-01): sesudah aktif, health 200, rute pembayaran 401 tanpa sesi, webhook bertanda tangan salah 401, bertanda tangan sah untuk pesanan tak ada 404, indeks unik terbentuk, 0 pembayaran, harga publik kosong. Jangan isi harga publik di menu Harga paket sebelum prosedur ini lulus.
 
 ### 7.1 Persiapan
 1. Rilis aktif memuat halaman Paket; `/api/health` 200.
